@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { AGENTS, AgentConfig, AgentId, SectionId } from '../data/portfolio';
 
@@ -25,14 +25,14 @@ const TARGET_SEQUENCE: BuildStep[] = [
     target: 'navbar',
     sectionId: 'home',
     primaryAgent: 'architect',
-    durationMs: 900,
+    durationMs: 950,
     label: 'aligning navbar pill',
   },
   {
     target: 'hero',
     sectionId: 'home',
     primaryAgent: 'builder',
-    durationMs: 1050,
+    durationMs: 1100,
     label: 'framing hero composition',
   },
   {
@@ -76,11 +76,10 @@ interface AgentOverlayProps {
   onRevealAll: () => void;
 }
 
-interface RectBox {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
+interface TargetMeasurement {
+  inViewport: boolean;
+  direction: 'in' | 'above' | 'below';
+  box: { x: number; y: number; width: number; height: number } | null;
 }
 
 interface CursorPose {
@@ -107,22 +106,27 @@ function getViewportSize() {
 }
 
 /**
- * Measures an actual DOM target in viewport coordinates.
- * Returns null when the element is missing or completely outside the viewport
- * so outlines never float over arbitrary fake boxes.
+ * Measures a real DOM target (`data-agent-target`) relative to the current viewport.
+ * Returns direction ('above' | 'below') when off-screen so agents can visibly move
+ * toward real off-screen sections instead of silently vanishing or drawing fake boxes.
  */
-function measureInViewportTarget(targetId: AgentTargetId): RectBox | null {
+function measureTarget(targetId: AgentTargetId): TargetMeasurement | null {
   const el = document.querySelector<HTMLElement>(`[data-agent-target="${targetId}"]`);
   if (!el) return null;
 
   const rect = el.getBoundingClientRect();
   const { w: vw, h: vh } = getViewportSize();
-
   if (rect.width <= 0 || rect.height <= 0) return null;
-  if (rect.bottom <= 8 || rect.top >= vh - 8) return null;
+
+  if (rect.bottom <= 10) {
+    return { inViewport: false, direction: 'above', box: null };
+  }
+  if (rect.top >= vh - 10) {
+    return { inViewport: false, direction: 'below', box: null };
+  }
 
   const isNav = targetId === 'navbar';
-  const pad = isNav ? 6 : 12;
+  const pad = isNav ? 6 : 10;
   const minTop = isNav ? 4 : 68;
   const maxBottom = vh - 76;
 
@@ -132,31 +136,34 @@ function measureInViewportTarget(targetId: AgentTargetId): RectBox | null {
   const bottom = clamp(rect.bottom + pad, y + (isNav ? 34 : 44), maxBottom);
 
   return {
-    x,
-    y,
-    width: Math.max(70, right - x),
-    height: Math.max(34, bottom - y),
+    inViewport: true,
+    direction: 'in',
+    box: {
+      x,
+      y,
+      width: Math.max(70, right - x),
+      height: Math.max(34, bottom - y),
+    },
   };
 }
 
 /**
- * Deterministic safe perimeter anchors keeping all 6 agents inside the viewport
- * and strictly clear of the navbar, name, portrait face, right stats, and bottom bar.
+ * Deterministic safe perimeter anchors strictly clear of the navbar,
+ * "PORTFOLIO" center, portrait face, left intro text, right stats, and bottom bar.
  */
 function getSafeAnchors(vw: number, vh: number): Record<AgentId, { x: number; y: number }> {
   if (vw < 640) {
     return {
-      architect: { x: 10, y: 80 },
-      builder: { x: clamp(vw - 88, 180, vw - 82), y: 80 },
-      uiux: { x: clamp(vw - 84, 180, vw - 78), y: 146 },
-      security: { x: 10, y: 146 },
-      reviewer: { x: clamp(vw - 96, 170, vw - 90), y: 212 },
-      devops: { x: 10, y: 212 },
+      architect: { x: 10, y: 76 },
+      security: { x: 10, y: 122 },
+      devops: { x: 10, y: 168 },
+      builder: { x: clamp(vw - 88, 170, vw - 84), y: 76 },
+      uiux: { x: clamp(vw - 84, 170, vw - 80), y: 122 },
+      reviewer: { x: clamp(vw - 96, 160, vw - 92), y: 168 },
     };
   }
 
-  // Short laptop viewports (vh < 760): compact 2-row upper clusters strictly above
-  // "Hello, I'm" and "06+" so zero badges ever collide with Hero text.
+  // Short laptop screens (< 760px height): compact 2-row upper clusters above Hero text
   if (vh < 760) {
     return {
       architect: { x: 20, y: 78 },
@@ -168,21 +175,61 @@ function getSafeAnchors(vw: number, vh: number): Record<AgentId, { x: number; y:
     };
   }
 
-  // Tall desktop viewports: clean vertical outer lanes alongside PORTFOLIO
+  // Tall desktop viewports: clean outer lanes alongside PORTFOLIO
   const topY = clamp(Math.round(vh * 0.11), 84, 98);
   const gap = clamp(Math.round(vh * 0.09), 58, 86);
   const leftX = vw < 1280 ? 18 : 24;
-  const rightBuilderX = vw - (vw < 1280 ? 110 : 118);
-  const rightUiuxX = vw - (vw < 1280 ? 102 : 110);
-  const rightReviewerX = vw - (vw < 1280 ? 118 : 126);
 
   return {
     architect: { x: leftX, y: topY },
     security: { x: leftX, y: topY + gap },
     devops: { x: leftX, y: topY + gap * 2 },
-    builder: { x: rightBuilderX, y: topY },
-    uiux: { x: rightUiuxX, y: topY + gap },
-    reviewer: { x: rightReviewerX, y: topY + gap * 2 },
+    builder: { x: vw - (vw < 1280 ? 110 : 118), y: topY },
+    uiux: { x: vw - (vw < 1280 ? 102 : 110), y: topY + gap },
+    reviewer: { x: vw - (vw < 1280 ? 118 : 126), y: topY + gap * 2 },
+  };
+}
+
+/**
+ * Computes a safe corner-adjacent destination when an agent glides to inspect
+ * a section target, avoiding the portrait face and key typography.
+ */
+function getActiveAgentTargetPoint(
+  step: BuildStep,
+  measurement: TargetMeasurement | null,
+  anchors: Record<AgentId, { x: number; y: number }>,
+  vw: number,
+  vh: number
+): { x: number; y: number } {
+  const fallback = anchors[step.primaryAgent];
+  if (!measurement) return fallback;
+
+  if (!measurement.inViewport) {
+    // Move visibly along the outer margin toward the off-screen section direction
+    const isLeftAgent = ['architect', 'security', 'devops'].includes(step.primaryAgent);
+    const laneX = isLeftAgent ? 24 : vw - 178;
+    const edgeY = measurement.direction === 'above' ? 76 : vh - 124;
+    return {
+      x: clamp(laneX, 12, vw - 140),
+      y: clamp(edgeY, 72, vh - 112),
+    };
+  }
+
+  const box = measurement.box!;
+  if (step.target === 'navbar') {
+    // Glide cleanly to the left of the floating navbar pill without touching it
+    return {
+      x: clamp(box.x - 156, 12, vw - 164),
+      y: clamp(box.y + 6, 16, 62),
+    };
+  }
+
+  // Park cleanly on the outer top corner of the real section outline (never over center)
+  const isLeftAgent = ['architect', 'security', 'devops'].includes(step.primaryAgent);
+  const cornerX = isLeftAgent ? box.x + 12 : box.x + box.width - 154;
+  return {
+    x: clamp(cornerX, 14, vw - 160),
+    y: clamp(box.y + 10, 74, vh - 116),
   };
 }
 
@@ -215,14 +262,16 @@ export function AgentOverlay({
   onRevealSection,
   onRevealAll,
 }: AgentOverlayProps) {
-  const [phase, setPhase] = useState<AgentPhase>(() =>
-    reducedMotion ? 'static' : 'building'
-  );
+  const [phase, setPhase] = useState<AgentPhase>(() => {
+    if (!enabled) return 'off';
+    return reducedMotion ? 'static' : 'building';
+  });
   const [stepIndex, setStepIndex] = useState<number>(0);
-  const [activeBox, setActiveBox] = useState<RectBox | null>(null);
+  const [measurement, setMeasurement] = useState<TargetMeasurement | null>(null);
   const [idleTick, setIdleTick] = useState<number>(0);
   const [viewport, setViewport] = useState(getViewportSize);
 
+  const runIdRef = useRef<number>(0);
   const measureRafRef = useRef<number | null>(null);
 
   const currentStep = useMemo(() => {
@@ -230,45 +279,52 @@ export function AgentOverlay({
     return TARGET_SEQUENCE[stepIndex];
   }, [stepIndex]);
 
-  // Keep viewport tracked accurately across resizes
-  useEffect(() => {
-    const syncViewport = () => setViewport(getViewportSize());
-    syncViewport();
-    window.addEventListener('resize', syncViewport, { passive: true });
-    return () => window.removeEventListener('resize', syncViewport);
-  }, []);
-
-  // Deterministic Build -> Idle (or Static under reduced motion) state machine
-  // Waits two animation frames so DOM layout/refs exist independently of fonts or images.
-  useEffect(() => {
-    if (!enabled) {
-      setPhase('off');
-      setStepIndex(-1);
-      setActiveBox(null);
-      onRevealAll();
-      onPhaseChange('off', 0);
+  const syncViewportAndMeasure = useCallback((step: BuildStep | null) => {
+    setViewport(getViewportSize());
+    if (!step) {
+      setMeasurement(null);
       return;
     }
+    setMeasurement(measureTarget(step.target));
+  }, []);
 
-    let cancelled = false;
-    let startRaf1: number | null = null;
-    let startRaf2: number | null = null;
+  // Deterministic, Strict-Mode-safe sequence state machine guarded by runIdRef
+  useEffect(() => {
+    const runId = ++runIdRef.current;
     const timers: number[] = [];
+    let raf1: number | null = null;
+    let raf2: number | null = null;
 
-    const clearAll = () => {
-      cancelled = true;
-      if (startRaf1 !== null) window.cancelAnimationFrame(startRaf1);
-      if (startRaf2 !== null) window.cancelAnimationFrame(startRaf2);
+    const cleanup = () => {
+      if (runIdRef.current === runId) {
+        runIdRef.current += 1;
+      }
+      if (raf1 !== null) window.cancelAnimationFrame(raf1);
+      if (raf2 !== null) window.cancelAnimationFrame(raf2);
       timers.forEach((id) => window.clearTimeout(id));
       timers.length = 0;
     };
 
+    if (!enabled) {
+      setPhase('off');
+      setStepIndex(-1);
+      setMeasurement(null);
+      onRevealAll();
+      onPhaseChange('off', 0);
+      return cleanup;
+    }
+
     if (reducedMotion) {
+      // Static accessible state: all 6 colored agents clearly visible with zero continuous motion
       setPhase('static');
       setStepIndex(0);
       onRevealAll();
       onPhaseChange('static', AGENTS.length);
-      return clearAll;
+      raf1 = window.requestAnimationFrame(() => {
+        if (runIdRef.current !== runId) return;
+        syncViewportAndMeasure(TARGET_SEQUENCE[0]);
+      });
+      return cleanup;
     }
 
     setPhase('building');
@@ -276,95 +332,111 @@ export function AgentOverlay({
     setIdleTick(0);
     onPhaseChange('building', AGENTS.length);
 
-    startRaf1 = window.requestAnimationFrame(() => {
-      startRaf2 = window.requestAnimationFrame(() => {
-        if (cancelled) return;
+    // Wait two frames so layout and section refs exist regardless of fonts/images
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        if (runIdRef.current !== runId) return;
+
+        syncViewportAndMeasure(TARGET_SEQUENCE[0]);
 
         let elapsed = 0;
         TARGET_SEQUENCE.forEach((step, idx) => {
           timers.push(
             window.setTimeout(() => {
-              if (cancelled) return;
+              if (runIdRef.current !== runId) return;
               setStepIndex(idx);
+              syncViewportAndMeasure(step);
             }, elapsed)
           );
           timers.push(
             window.setTimeout(() => {
-              if (cancelled) return;
+              if (runIdRef.current !== runId) return;
               onRevealSection(step.sectionId);
             }, elapsed + 160)
           );
           elapsed += step.durationMs;
         });
 
-        // Clear selection outline and settle into 3 subtle idle agents
+        // Clear selection outline and leave 3 agents gently hovering
         timers.push(
           window.setTimeout(() => {
-            if (cancelled) return;
+            if (runIdRef.current !== runId) return;
             setStepIndex(-1);
-            setActiveBox(null);
+            setMeasurement(null);
             setPhase('idle');
             onRevealAll();
             onPhaseChange('idle', IDLE_AGENT_IDS.length);
-          }, elapsed + 120)
+          }, elapsed + 140)
         );
       });
     });
 
-    return clearAll;
-  }, [enabled, replayKey, reducedMotion, onPhaseChange, onRevealSection, onRevealAll]);
+    return cleanup;
+  }, [
+    enabled,
+    replayKey,
+    reducedMotion,
+    onPhaseChange,
+    onRevealSection,
+    onRevealAll,
+    syncViewportAndMeasure,
+  ]);
 
-  // Measure active target live on scroll, resize, and layout changes (ResizeObserver)
+  // Re-measure active target smoothly on scroll, resize, image load, font ready, and layout shifts
   useEffect(() => {
-    if (!enabled || (phase !== 'building' && phase !== 'static') || !currentStep) {
-      setActiveBox(null);
-      return;
-    }
+    if (!enabled) return;
 
-    const measure = () => {
-      const box = measureInViewportTarget(currentStep.target);
-      setActiveBox(box);
-    };
-
-    const scheduleMeasure = () => {
+    const scheduleSync = () => {
       if (measureRafRef.current !== null) return;
       measureRafRef.current = window.requestAnimationFrame(() => {
         measureRafRef.current = null;
-        measure();
+        syncViewportAndMeasure(
+          phase === 'building' || phase === 'static' ? currentStep : null
+        );
       });
     };
 
-    measure();
-    window.addEventListener('scroll', scheduleMeasure, { passive: true });
-    window.addEventListener('resize', scheduleMeasure, { passive: true });
+    scheduleSync();
+    window.addEventListener('resize', scheduleSync, { passive: true });
+    window.addEventListener('scroll', scheduleSync, { passive: true });
+    window.addEventListener('load', scheduleSync);
 
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
-      ro = new ResizeObserver(scheduleMeasure);
+      ro = new ResizeObserver(scheduleSync);
       ro.observe(document.body);
     }
 
+    let fontCancelled = false;
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!fontCancelled) scheduleSync();
+      });
+    }
+
     return () => {
+      fontCancelled = true;
       if (measureRafRef.current !== null) {
         window.cancelAnimationFrame(measureRafRef.current);
         measureRafRef.current = null;
       }
-      window.removeEventListener('scroll', scheduleMeasure);
-      window.removeEventListener('resize', scheduleMeasure);
+      window.removeEventListener('resize', scheduleSync);
+      window.removeEventListener('scroll', scheduleSync);
+      window.removeEventListener('load', scheduleSync);
       ro?.disconnect();
     };
-  }, [enabled, phase, currentStep]);
+  }, [enabled, phase, currentStep, syncViewportAndMeasure]);
 
-  // Gentle deterministic vertical hover toggle for idle agents (no random coordinates)
+  // Calm deterministic vertical hover tick for idle agents
   useEffect(() => {
     if (!enabled || phase !== 'idle' || reducedMotion) return;
     const interval = window.setInterval(() => {
       setIdleTick((t) => (t + 1) % 2);
-    }, 2800);
+    }, 2400);
     return () => window.clearInterval(interval);
   }, [enabled, phase, reducedMotion]);
 
-  // Compute deterministic cursor positions inside safe viewport margins
+  // Compute deterministic agent cursor positions (GPU transform + opacity only)
   const poses = useMemo<Record<AgentId, CursorPose>>(() => {
     const anchors = getSafeAnchors(viewport.w, viewport.h);
     const result = {} as Record<AgentId, CursorPose>;
@@ -373,7 +445,7 @@ export function AgentOverlay({
       const pt = anchors[agent.id];
       result[agent.id] = {
         x: clamp(pt.x, 8, viewport.w - 92),
-        y: clamp(pt.y, 68, viewport.h - 110),
+        y: clamp(pt.y, 16, viewport.h - 108),
         visible: enabled && (phase === 'building' || phase === 'static'),
         tag: agent.name,
       };
@@ -383,12 +455,23 @@ export function AgentOverlay({
 
     if (phase === 'building' && currentStep) {
       const activeCfg = getAgent(currentStep.primaryAgent);
-      const basePt = anchors[currentStep.primaryAgent];
+      const targetPt = getActiveAgentTargetPoint(
+        currentStep,
+        measurement,
+        anchors,
+        viewport.w,
+        viewport.h
+      );
+      const arrowTag =
+        measurement && !measurement.inViewport
+          ? `${measurement.direction === 'above' ? '↑' : '↓'} ${activeCfg.name} · #${currentStep.target}`
+          : `${activeCfg.name} · #${currentStep.target}`;
+
       result[currentStep.primaryAgent] = {
-        x: clamp(basePt.x, 8, viewport.w - 134),
-        y: clamp(basePt.y, 68, viewport.h - 110),
+        x: targetPt.x,
+        y: targetPt.y,
         visible: true,
-        tag: `${activeCfg.name} · ${currentStep.target}`,
+        tag: arrowTag,
       };
       return result;
     }
@@ -397,10 +480,10 @@ export function AgentOverlay({
       IDLE_AGENT_IDS.forEach((id, idx) => {
         const cfg = getAgent(id);
         const pt = anchors[id];
-        const drift = (idleTick + idx) % 2 === 0 ? -6 : 6;
+        const driftY = (idleTick + idx) % 2 === 0 ? -7 : 7;
         result[id] = {
           x: clamp(pt.x, 8, viewport.w - 92),
-          y: clamp(pt.y + drift, 68, viewport.h - 110),
+          y: clamp(pt.y + driftY, 68, viewport.h - 108),
           visible: true,
           tag: cfg.name,
         };
@@ -408,11 +491,12 @@ export function AgentOverlay({
     }
 
     return result;
-  }, [enabled, phase, currentStep, idleTick, viewport]);
+  }, [enabled, phase, currentStep, measurement, idleTick, viewport]);
 
   if (!enabled) return null;
 
   const activeAgent = currentStep ? getAgent(currentStep.primaryAgent) : null;
+  const activeBox = measurement?.inViewport ? measurement.box : null;
   const labelBelow = activeBox ? activeBox.y < 36 : false;
 
   return (
@@ -421,57 +505,80 @@ export function AgentOverlay({
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-50 overflow-hidden select-none"
     >
-      {/* Crisp dashed wireframe selection outline aligned to real in-viewport section bounds */}
-      {(phase === 'building' || phase === 'static') && currentStep && activeBox && activeAgent && (
-        <motion.div
-          key={`wireframe-${replayKey}-${currentStep.target}`}
-          data-testid="agent-selection-box"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={reducedMotion ? { duration: 0 } : { duration: 0.22 }}
-          className="absolute left-0 top-0 border border-dashed will-change-transform"
-          style={{
-            transform: `translate3d(${activeBox.x}px, ${activeBox.y}px, 0)`,
-            width: activeBox.width,
-            height: activeBox.height,
-            borderColor: `${activeAgent.color}CC`,
-            backgroundColor: `${activeAgent.color}06`,
-          }}
-        >
-          {/* 4 Corner Handles */}
-          <span
-            className="absolute -left-[4px] -top-[4px] h-[7px] w-[7px] bg-[#0A0A0A]"
-            style={{ border: `1.5px solid ${activeAgent.color}` }}
-          />
-          <span
-            className="absolute -right-[4px] -top-[4px] h-[7px] w-[7px] bg-[#0A0A0A]"
-            style={{ border: `1.5px solid ${activeAgent.color}` }}
-          />
-          <span
-            className="absolute -bottom-[4px] -left-[4px] h-[7px] w-[7px] bg-[#0A0A0A]"
-            style={{ border: `1.5px solid ${activeAgent.color}` }}
-          />
-          <span
-            className="absolute -bottom-[4px] -right-[4px] h-[7px] w-[7px] bg-[#0A0A0A]"
-            style={{ border: `1.5px solid ${activeAgent.color}` }}
-          />
-
-          {/* Compact monospace target badge */}
-          <div
-            className={`absolute left-0 inline-flex items-center gap-1.5 rounded-[2px] px-1.5 py-[2px] font-mono text-[9px] font-bold uppercase tracking-[0.06em] text-[#0A0A0A] shadow-[0_4px_12px_rgba(0,0,0,0.75)] sm:text-[10px] ${
-              labelBelow ? '-bottom-[22px]' : '-top-[21px]'
-            }`}
-            style={{ backgroundColor: activeAgent.color }}
+      {/* Thin dashed wireframe outline aligned to real in-viewport target bounds */}
+      {(phase === 'building' || phase === 'static') &&
+        currentStep &&
+        activeBox &&
+        activeAgent && (
+          <motion.div
+            key={`wireframe-${replayKey}-${currentStep.target}`}
+            data-testid="agent-selection-box"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={reducedMotion ? { duration: 0 } : { duration: 0.2 }}
+            className="absolute left-0 top-0 border border-dashed will-change-transform"
+            style={{
+              transform: `translate3d(${activeBox.x}px, ${activeBox.y}px, 0)`,
+              width: activeBox.width,
+              height: activeBox.height,
+              borderColor: `${activeAgent.color}CC`,
+              backgroundColor: `${activeAgent.color}06`,
+            }}
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-[#0A0A0A]/80" />
-            <span>{activeAgent.name}</span>
-            <span className="opacity-75">#{currentStep.target}</span>
-            <span className="hidden opacity-70 sm:inline">— {currentStep.label}</span>
-          </div>
-        </motion.div>
-      )}
+            {/* 4 Corner Resize Handles */}
+            <span
+              className="absolute -left-[4px] -top-[4px] h-[7px] w-[7px] bg-[#0A0A0A]"
+              style={{ border: `1.5px solid ${activeAgent.color}` }}
+            />
+            <span
+              className="absolute -right-[4px] -top-[4px] h-[7px] w-[7px] bg-[#0A0A0A]"
+              style={{ border: `1.5px solid ${activeAgent.color}` }}
+            />
+            <span
+              className="absolute -bottom-[4px] -left-[4px] h-[7px] w-[7px] bg-[#0A0A0A]"
+              style={{ border: `1.5px solid ${activeAgent.color}` }}
+            />
+            <span
+              className="absolute -bottom-[4px] -right-[4px] h-[7px] w-[7px] bg-[#0A0A0A]"
+              style={{ border: `1.5px solid ${activeAgent.color}` }}
+            />
 
-      {/* Deterministic cursor agents strictly inside safe outer margin lanes */}
+            {/* Compact high-contrast target label */}
+            <div
+              className={`absolute left-0 inline-flex items-center gap-1.5 rounded-[2px] px-1.5 py-[2px] font-mono text-[9px] font-bold uppercase tracking-[0.06em] text-[#0A0A0A] shadow-[0_4px_12px_rgba(0,0,0,0.75)] sm:text-[10px] ${
+                labelBelow ? '-bottom-[22px]' : '-top-[21px]'
+              }`}
+              style={{ backgroundColor: activeAgent.color }}
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-[#0A0A0A]/80" />
+              <span>{activeAgent.name}</span>
+              <span className="opacity-75">#{currentStep.target}</span>
+              <span className="hidden opacity-70 sm:inline">— {currentStep.label}</span>
+            </div>
+          </motion.div>
+        )}
+
+      {/* Subtle viewport-edge progress pulse when building off-screen sections */}
+      {phase === 'building' &&
+        currentStep &&
+        measurement &&
+        !measurement.inViewport &&
+        activeAgent && (
+          <motion.div
+            key={`edge-pulse-${replayKey}-${currentStep.target}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.18 }}
+            className={`absolute inset-x-4 h-[2px] ${
+              measurement.direction === 'above' ? 'top-[62px]' : 'bottom-[68px]'
+            }`}
+            style={{
+              background: `linear-gradient(to right, transparent 0%, ${activeAgent.color} 50%, transparent 100%)`,
+            }}
+          />
+        )}
+
+      {/* 6 colored cursor indicators + legible pill labels */}
       {AGENTS.map((agent) => {
         const pose = poses[agent.id];
         return (
@@ -482,17 +589,17 @@ export function AgentOverlay({
             animate={{
               x: pose.x,
               y: pose.y,
-              opacity: pose.visible ? (phase === 'idle' ? 0.88 : 1) : 0,
+              opacity: pose.visible ? (phase === 'idle' ? 0.9 : 1) : 0,
             }}
             transition={
               reducedMotion
                 ? { duration: 0 }
                 : {
-                    x: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
-                    y: {
-                      duration: phase === 'idle' ? 2.4 : 0.45,
-                      ease: [0.42, 0, 0.58, 1],
-                    },
+                    x: { type: 'spring', stiffness: 185, damping: 24, mass: 0.75 },
+                    y:
+                      phase === 'idle'
+                        ? { duration: 2.2, ease: [0.42, 0, 0.58, 1] }
+                        : { type: 'spring', stiffness: 185, damping: 24, mass: 0.75 },
                     opacity: { duration: 0.2 },
                   }
             }
