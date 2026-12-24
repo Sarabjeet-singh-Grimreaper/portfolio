@@ -143,38 +143,46 @@ function measureInViewportTarget(targetId: AgentTargetId): RectBox | null {
  * Deterministic safe perimeter anchors keeping all 6 agents inside the viewport
  * and strictly clear of the navbar, name, portrait face, right stats, and bottom bar.
  */
-function getSafeAnchors(vw: number): Record<AgentId, { x: number; y: number }> {
+function getSafeAnchors(vw: number, vh: number): Record<AgentId, { x: number; y: number }> {
   if (vw < 640) {
     return {
       architect: { x: 10, y: 80 },
       builder: { x: clamp(vw - 88, 180, vw - 82), y: 80 },
-      uiux: { x: clamp(vw - 84, 180, vw - 78), y: 204 },
-      security: { x: 10, y: 204 },
-      reviewer: { x: clamp(vw - 96, 170, vw - 90), y: 332 },
-      devops: { x: 10, y: 332 },
+      uiux: { x: clamp(vw - 84, 180, vw - 78), y: 146 },
+      security: { x: 10, y: 146 },
+      reviewer: { x: clamp(vw - 96, 170, vw - 90), y: 212 },
+      devops: { x: 10, y: 212 },
     };
   }
 
-  if (vw < 1280) {
-    // Laptop/tablet: keep all 6 strictly in open upper sky above hero text & right stats
+  // Short laptop viewports (vh < 760): compact 2-row upper clusters strictly above
+  // "Hello, I'm" and "06+" so zero badges ever collide with Hero text.
+  if (vh < 760) {
     return {
-      architect: { x: 20, y: 88 },
-      security: { x: 20, y: 152 },
-      devops: { x: 20, y: 216 },
-      builder: { x: vw - 110, y: 88 },
-      uiux: { x: vw - 102, y: 152 },
-      reviewer: { x: vw - 118, y: 216 },
+      architect: { x: 20, y: 78 },
+      security: { x: 118, y: 78 },
+      devops: { x: 20, y: 122 },
+      builder: { x: vw - 102, y: 78 },
+      uiux: { x: vw - 190, y: 78 },
+      reviewer: { x: vw - 110, y: 122 },
     };
   }
 
-  // Wide desktop (>= 1280px): clean outer lanes away from PORTFOLIO, intro, face, and stats
+  // Tall desktop viewports: clean vertical outer lanes alongside PORTFOLIO
+  const topY = clamp(Math.round(vh * 0.11), 84, 98);
+  const gap = clamp(Math.round(vh * 0.09), 58, 86);
+  const leftX = vw < 1280 ? 18 : 24;
+  const rightBuilderX = vw - (vw < 1280 ? 110 : 118);
+  const rightUiuxX = vw - (vw < 1280 ? 102 : 110);
+  const rightReviewerX = vw - (vw < 1280 ? 118 : 126);
+
   return {
-    architect: { x: 24, y: 96 },
-    security: { x: 24, y: 208 },
-    devops: { x: 24, y: 320 },
-    builder: { x: vw - 118, y: 96 },
-    uiux: { x: vw - 110, y: 224 },
-    reviewer: { x: vw - 126, y: 356 },
+    architect: { x: leftX, y: topY },
+    security: { x: leftX, y: topY + gap },
+    devops: { x: leftX, y: topY + gap * 2 },
+    builder: { x: rightBuilderX, y: topY },
+    uiux: { x: rightUiuxX, y: topY + gap },
+    reviewer: { x: rightReviewerX, y: topY + gap * 2 },
   };
 }
 
@@ -358,7 +366,7 @@ export function AgentOverlay({
 
   // Compute deterministic cursor positions inside safe viewport margins
   const poses = useMemo<Record<AgentId, CursorPose>>(() => {
-    const anchors = getSafeAnchors(viewport.w);
+    const anchors = getSafeAnchors(viewport.w, viewport.h);
     const result = {} as Record<AgentId, CursorPose>;
 
     AGENTS.forEach((agent) => {

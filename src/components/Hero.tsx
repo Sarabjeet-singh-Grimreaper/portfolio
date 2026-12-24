@@ -8,7 +8,7 @@ interface HeroProps {
 }
 
 export function Hero({ revealed, reducedMotion }: HeroProps) {
-  const portraitSrc = `${import.meta.env.BASE_URL}portrait.png`;
+  const portraitSrc = `${import.meta.env.BASE_URL}portrait.png?v=cutout-2`;
   const [portraitError, setPortraitError] = useState(false);
 
   return (
@@ -51,6 +51,12 @@ export function Hero({ revealed, reducedMotion }: HeroProps) {
             src={portraitSrc}
             alt="Portrait of Sarabjeet Singh"
             className="h-full w-full select-none object-contain object-bottom"
+            style={{
+              WebkitMaskImage:
+                'radial-gradient(circle at 93% 96%, transparent 0%, transparent 6%, black 11%)',
+              maskImage:
+                'radial-gradient(circle at 93% 96%, transparent 0%, transparent 6%, black 11%)',
+            }}
             loading="eager"
             onError={() => setPortraitError(true)}
           />
