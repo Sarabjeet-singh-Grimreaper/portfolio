@@ -4,7 +4,6 @@ import { BuildReveal } from './BuildReveal';
 
 interface ContactProps {
   revealed: boolean;
-  reducedMotion: boolean;
 }
 
 const CLUSTER_OFFSETS = [
@@ -16,21 +15,21 @@ const CLUSTER_OFFSETS = [
   'rotate-1 -translate-y-0.5',
 ];
 
-export function Contact({ revealed, reducedMotion }: ContactProps) {
+export function Contact({ revealed }: ContactProps) {
   const isPlaceholderEmail = CONTACT_EMAIL.toLowerCase().includes('example.com');
 
   return (
     <footer
       id="contact"
       data-agent-section="contact"
-      className="bg-[#050505] pb-28 pt-16 sm:pb-32 sm:pt-20"
+      data-agent-target="contact"
+      className="bg-[#0A0A0A] pb-28 pt-16 sm:pb-32 sm:pt-20"
     >
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left Column: Big headline, availability note, email CTA */}
           <BuildReveal
             revealed={revealed}
-            reducedMotion={reducedMotion}
             className="lg:col-span-5"
           >
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F04416]">
@@ -59,7 +58,6 @@ export function Contact({ revealed, reducedMotion }: ContactProps) {
           {/* Center Column: Clean icon + link stack directly on black */}
           <BuildReveal
             revealed={revealed}
-            reducedMotion={reducedMotion}
             delay={0.08}
             className="lg:col-span-4"
           >
@@ -119,7 +117,6 @@ export function Contact({ revealed, reducedMotion }: ContactProps) {
           {/* Right Column: Stacked Closing Graphic + Organic Resting Agent Pill Cluster */}
           <BuildReveal
             revealed={revealed}
-            reducedMotion={reducedMotion}
             delay={0.14}
             className="lg:col-span-3 lg:text-right"
           >

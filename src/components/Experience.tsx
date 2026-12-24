@@ -3,22 +3,21 @@ import { BuildReveal } from './BuildReveal';
 
 interface ExperienceProps {
   revealed: boolean;
-  reducedMotion: boolean;
 }
 
-export function Experience({ revealed, reducedMotion }: ExperienceProps) {
+export function Experience({ revealed }: ExperienceProps) {
   return (
     <section
       id="experience"
       data-agent-section="experience"
-      className="bg-[#050505] py-20 sm:py-24 lg:py-28"
+      data-agent-target="experience"
+      className="bg-[#0A0A0A] py-20 sm:py-24 lg:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left Headline + Massive Stat */}
           <BuildReveal
             revealed={revealed}
-            reducedMotion={reducedMotion}
             className="lg:col-span-5"
           >
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F04416]">
@@ -43,7 +42,6 @@ export function Experience({ revealed, reducedMotion }: ExperienceProps) {
           {/* Right Open Horizontal Timeline Rows with Right-Aligned Orange Years */}
           <BuildReveal
             revealed={revealed}
-            reducedMotion={reducedMotion}
             delay={0.1}
             className="lg:col-span-7 lg:pt-6"
           >

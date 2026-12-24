@@ -5,14 +5,19 @@ export interface MediaPreferences {
   isSmallTouch: boolean;
 }
 
+/**
+ * Exposes browser motion & viewport hints without silently disabling
+ * the Live Multi-Agent Build overlay — users control playback explicitly
+ * through AgentControlBar (AGENTS ON/OFF & REPLAY).
+ */
 export function useMediaPreferences(): MediaPreferences {
   const [prefs, setPrefs] = useState<MediaPreferences>(() => {
     if (typeof window === 'undefined') {
       return { prefersReducedMotion: false, isSmallTouch: false };
     }
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const narrow = window.innerWidth < 640;
     const coarse = window.matchMedia('(pointer: coarse)').matches;
-    const narrow = window.innerWidth < 768;
     return {
       prefersReducedMotion: reduced,
       isSmallTouch: coarse && narrow,
@@ -26,7 +31,7 @@ export function useMediaPreferences(): MediaPreferences {
     const update = () => {
       setPrefs({
         prefersReducedMotion: motionMq.matches,
-        isSmallTouch: coarseMq.matches && window.innerWidth < 768,
+        isSmallTouch: coarseMq.matches && window.innerWidth < 640,
       });
     };
 

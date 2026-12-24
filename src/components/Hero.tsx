@@ -4,10 +4,9 @@ import { BuildReveal } from './BuildReveal';
 
 interface HeroProps {
   revealed: boolean;
-  reducedMotion: boolean;
 }
 
-export function Hero({ revealed, reducedMotion }: HeroProps) {
+export function Hero({ revealed }: HeroProps) {
   const portraitSrc = `${import.meta.env.BASE_URL}portrait.png`;
   const [portraitError, setPortraitError] = useState(false);
 
@@ -15,7 +14,8 @@ export function Hero({ revealed, reducedMotion }: HeroProps) {
     <section
       id="home"
       data-agent-section="home"
-      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#050505]"
+      data-agent-target="hero"
+      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#0A0A0A]"
     >
       {/* Oversized edge-to-edge orange-red backdrop word ("PORTFOLIO") */}
       <div
@@ -69,14 +69,10 @@ export function Hero({ revealed, reducedMotion }: HeroProps) {
             </div>
           )}
 
-          {/* Subtle bottom dark fade into pure #050505 */}
+          {/* Soft bottom dark fade blending seamlessly into the #0A0A0A canvas */}
           <div
             aria-hidden="true"
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(to bottom, rgba(5,5,5,0.1) 0%, rgba(5,5,5,0) 28%, rgba(5,5,5,0.42) 72%, #050505 100%)',
-            }}
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/55 to-transparent"
           />
         </div>
       </div>
@@ -87,13 +83,16 @@ export function Hero({ revealed, reducedMotion }: HeroProps) {
           {/* Left Identity Block */}
           <BuildReveal
             revealed={revealed}
-            reducedMotion={reducedMotion}
+            delay={0.04}
             className="max-w-[430px] lg:col-span-5"
           >
             <p className="font-sans text-sm font-medium italic tracking-[0.01em] text-[#E5E5E5] sm:text-[15px]">
               Hello, I&apos;m
             </p>
-            <h1 className="mt-1 font-poster text-[clamp(3.3rem,8.4vw,5.4rem)] uppercase leading-[0.89] tracking-[-0.01em] text-[#F5F5F5]">
+            <h1
+              data-agent-target="hero-title"
+              className="mt-1 inline-block font-poster text-[clamp(3.3rem,8.4vw,5.4rem)] uppercase leading-[0.89] tracking-[-0.01em] text-[#F5F5F5]"
+            >
               SARABJEET
               <br />
               SINGH
@@ -136,7 +135,6 @@ export function Hero({ revealed, reducedMotion }: HeroProps) {
           {/* Right Compact Orange Statistics */}
           <BuildReveal
             revealed={revealed}
-            reducedMotion={reducedMotion}
             delay={0.12}
             className="lg:col-span-2"
           >

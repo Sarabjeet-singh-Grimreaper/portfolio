@@ -3,18 +3,18 @@ import { BuildReveal } from './BuildReveal';
 
 interface AboutProps {
   revealed: boolean;
-  reducedMotion: boolean;
 }
 
-export function About({ revealed, reducedMotion }: AboutProps) {
+export function About({ revealed }: AboutProps) {
   return (
     <section
       id="about"
       data-agent-section="about"
-      className="bg-[#050505] py-16 sm:py-20 lg:py-24"
+      data-agent-target="about"
+      className="bg-[#0A0A0A] py-16 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
-        <BuildReveal revealed={revealed} reducedMotion={reducedMotion}>
+        <BuildReveal revealed={revealed}>
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F04416]">
             ABOUT
           </p>
@@ -48,7 +48,6 @@ export function About({ revealed, reducedMotion }: AboutProps) {
           {/* Col 1: Education & Skills Matrix */}
           <BuildReveal
             revealed={revealed}
-            reducedMotion={reducedMotion}
             delay={0.05}
             className="lg:col-span-5"
           >
@@ -95,7 +94,6 @@ export function About({ revealed, reducedMotion }: AboutProps) {
           {/* Col 2: How I Build / Engineering Principles */}
           <BuildReveal
             revealed={revealed}
-            reducedMotion={reducedMotion}
             delay={0.1}
             className="lg:col-span-3"
           >
@@ -120,7 +118,6 @@ export function About({ revealed, reducedMotion }: AboutProps) {
           {/* Col 3: Solid Orange-Red Quote Callout */}
           <BuildReveal
             revealed={revealed}
-            reducedMotion={reducedMotion}
             delay={0.15}
             className="flex lg:col-span-4"
           >

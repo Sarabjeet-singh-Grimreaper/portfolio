@@ -5,7 +5,7 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --bg: #050505;
+    --bg: #0a0a0a;
     --surface: #0b0b0b;
     --border: #1b1b1b;
     --accent: #f04416;

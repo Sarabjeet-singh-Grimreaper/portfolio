@@ -6,7 +6,10 @@ interface TechMarqueeProps {
 
 export function TechMarquee({ reducedMotion }: TechMarqueeProps) {
   return (
-    <div className="bg-[#050505] py-12 sm:py-14">
+    <div
+      data-agent-target="marquee"
+      className="bg-[#0A0A0A] py-12 sm:py-14"
+    >
       <div className="mx-auto mb-5 flex max-w-[1440px] items-center justify-between px-6 sm:px-10 lg:px-14">
         <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F04416]">
           STACK I SHIP WITH

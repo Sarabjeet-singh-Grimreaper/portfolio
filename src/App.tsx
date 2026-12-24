@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { MotionConfig } from 'framer-motion';
 import { AgentControlBar } from './components/AgentControlBar';
 import { AgentOverlay, AgentPhase } from './components/AgentOverlay';
 import { About } from './components/About';
@@ -51,6 +50,7 @@ export function App() {
         setPhase('off');
         setLiveCount(0);
       } else {
+        setRevealedSections(new Set<SectionId>(['home']));
         setReplayKey((k) => k + 1);
       }
       return next;
@@ -59,12 +59,10 @@ export function App() {
 
   const handleReplay = useCallback(() => {
     setAgentsEnabled(true);
-    if (!prefersReducedMotion) {
-      setRevealedSections(new Set<SectionId>(['home']));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    setRevealedSections(new Set<SectionId>());
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     setReplayKey((k) => k + 1);
-  }, [prefersReducedMotion]);
+  }, []);
 
   // Keep sections revealed and update active nav link as the user scrolls
   useEffect(() => {
@@ -94,56 +92,48 @@ export function App() {
     return () => observer.disconnect();
   }, [handleRevealSection]);
 
-  // Reduced motion always renders every section cleanly visible
-  const isRevealed = (id: SectionId) =>
-    prefersReducedMotion || !agentsEnabled || revealedSections.has(id);
+  const isRevealed = (id: SectionId) => !agentsEnabled || revealedSections.has(id);
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#050505] text-[#F5F5F5]">
-        {/* Skip link for keyboard accessibility */}
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-[#F04416] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-semibold focus:uppercase focus:tracking-wider focus:text-[#050505]"
-        >
-          Skip to main content
-        </a>
+    <div className="min-h-screen bg-[#0A0A0A] text-[#F5F5F5]">
+      {/* Skip link for keyboard accessibility */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:bg-[#F04416] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-semibold focus:uppercase focus:tracking-wider focus:text-[#0A0A0A]"
+      >
+        Skip to main content
+      </a>
 
-        <Navbar activeSection={activeSection} />
+      <Navbar activeSection={activeSection} />
 
-        <main id="main-content">
-          <Hero revealed={isRevealed('home')} reducedMotion={prefersReducedMotion} />
-          <WorkGrid revealed={isRevealed('work')} reducedMotion={prefersReducedMotion} />
-          <TechMarquee reducedMotion={prefersReducedMotion} />
-          <Experience
-            revealed={isRevealed('experience')}
-            reducedMotion={prefersReducedMotion}
-          />
-          <About revealed={isRevealed('about')} reducedMotion={prefersReducedMotion} />
-          <Contact revealed={isRevealed('contact')} reducedMotion={prefersReducedMotion} />
-        </main>
+      <main id="main-content">
+        <Hero revealed={isRevealed('home')} />
+        <WorkGrid revealed={isRevealed('work')} />
+        <TechMarquee reducedMotion={prefersReducedMotion} />
+        <Experience revealed={isRevealed('experience')} />
+        <About revealed={isRevealed('about')} />
+        <Contact revealed={isRevealed('contact')} />
+      </main>
 
-        {/* Non-blocking Live Agentic Build overlay */}
-        <AgentOverlay
-          enabled={agentsEnabled}
-          replayKey={replayKey}
-          reducedMotion={prefersReducedMotion}
-          isSmallTouch={isSmallTouch}
-          onPhaseChange={handlePhaseChange}
-          onRevealSection={handleRevealSection}
-          onRevealAll={handleRevealAll}
-        />
+      {/* Non-blocking Live Multi-Agent Build overlay */}
+      <AgentOverlay
+        enabled={agentsEnabled}
+        replayKey={replayKey}
+        isSmallTouch={isSmallTouch}
+        onPhaseChange={handlePhaseChange}
+        onRevealSection={handleRevealSection}
+        onRevealAll={handleRevealAll}
+      />
 
-        {/* Fixed bottom-center glassmorphic control pill */}
-        <AgentControlBar
-          enabled={agentsEnabled}
-          phase={phase}
-          liveCount={liveCount}
-          onToggle={handleToggleAgents}
-          onReplay={handleReplay}
-        />
-      </div>
-    </MotionConfig>
+      {/* Fixed bottom-center glassmorphic control pill */}
+      <AgentControlBar
+        enabled={agentsEnabled}
+        phase={phase}
+        liveCount={liveCount}
+        onToggle={handleToggleAgents}
+        onReplay={handleReplay}
+      />
+    </div>
   );
 }
 

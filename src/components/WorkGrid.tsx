@@ -3,7 +3,6 @@ import { BuildReveal } from './BuildReveal';
 
 interface WorkGridProps {
   revealed: boolean;
-  reducedMotion: boolean;
 }
 
 const WORK_SUMMARY = [
@@ -12,15 +11,16 @@ const WORK_SUMMARY = [
   { value: '06+', label: 'Total Shipped' },
 ];
 
-export function WorkGrid({ revealed, reducedMotion }: WorkGridProps) {
+export function WorkGrid({ revealed }: WorkGridProps) {
   return (
     <section
       id="work"
       data-agent-section="work"
-      className="bg-[#050505] py-20 sm:py-24 lg:py-28"
+      data-agent-target="work"
+      className="bg-[#0A0A0A] py-20 sm:py-24 lg:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
-        <BuildReveal revealed={revealed} reducedMotion={reducedMotion}>
+        <BuildReveal revealed={revealed}>
           <div className="grid grid-cols-1 items-end gap-10 pb-12 lg:grid-cols-12 lg:gap-8">
             <div className="lg:col-span-7">
               <p className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-[#F04416]">
@@ -64,7 +64,6 @@ export function WorkGrid({ revealed, reducedMotion }: WorkGridProps) {
             <BuildReveal
               key={project.number}
               revealed={revealed}
-              reducedMotion={reducedMotion}
               delay={idx * 0.06}
               className={`flex h-full border-b border-[#1B1B1B] ${
                 idx % 2 === 0 ? 'md:border-r md:pr-10 lg:pr-14' : 'md:pl-10 lg:pl-14'
