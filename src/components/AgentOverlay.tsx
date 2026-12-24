@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { AGENTS, AgentConfig, AgentId, SectionId } from '../data/portfolio';
 
-export type AgentPhase = 'off' | 'building' | 'idle';
+export type AgentPhase = 'off' | 'building' | 'idle' | 'static';
 
 export type AgentTargetId =
+  | 'navbar'
   | 'hero'
-  | 'hero-title'
   | 'work'
-  | 'marquee'
   | 'experience'
   | 'about'
   | 'contact';
@@ -17,66 +16,51 @@ interface BuildStep {
   target: AgentTargetId;
   sectionId: SectionId;
   primaryAgent: AgentId;
-  supportingAgents: AgentId[];
   durationMs: number;
   label: string;
 }
 
 const TARGET_SEQUENCE: BuildStep[] = [
   {
-    target: 'hero',
+    target: 'navbar',
     sectionId: 'home',
     primaryAgent: 'architect',
-    supportingAgents: ['builder', 'uiux', 'devops'],
-    durationMs: 950,
-    label: 'framing hero layout',
+    durationMs: 900,
+    label: 'aligning navbar pill',
   },
   {
-    target: 'hero-title',
+    target: 'hero',
     sectionId: 'home',
-    primaryAgent: 'uiux',
-    supportingAgents: ['builder', 'architect', 'reviewer'],
-    durationMs: 900,
-    label: 'setting display type',
+    primaryAgent: 'builder',
+    durationMs: 1100,
+    label: 'framing hero composition',
   },
   {
     target: 'work',
     sectionId: 'work',
-    primaryAgent: 'builder',
-    supportingAgents: ['reviewer', 'uiux', 'security'],
+    primaryAgent: 'uiux',
     durationMs: 950,
     label: 'mounting project grid',
-  },
-  {
-    target: 'marquee',
-    sectionId: 'work',
-    primaryAgent: 'devops',
-    supportingAgents: ['builder', 'architect'],
-    durationMs: 750,
-    label: 'streaming stack strip',
   },
   {
     target: 'experience',
     sectionId: 'experience',
     primaryAgent: 'reviewer',
-    supportingAgents: ['security', 'architect', 'uiux'],
-    durationMs: 850,
-    label: 'checking timeline rows',
+    durationMs: 900,
+    label: 'verifying timeline rows',
   },
   {
     target: 'about',
     sectionId: 'about',
     primaryAgent: 'security',
-    supportingAgents: ['reviewer', 'uiux', 'builder'],
-    durationMs: 850,
-    label: 'verifying stack matrix',
+    durationMs: 900,
+    label: 'inspecting stack matrix',
   },
   {
     target: 'contact',
     sectionId: 'contact',
     primaryAgent: 'devops',
-    supportingAgents: ['builder', 'reviewer', 'architect'],
-    durationMs: 850,
+    durationMs: 950,
     label: 'wiring final links',
   },
 ];
@@ -86,7 +70,7 @@ const IDLE_AGENT_IDS: AgentId[] = ['architect', 'builder', 'uiux'];
 interface AgentOverlayProps {
   enabled: boolean;
   replayKey: number;
-  isSmallTouch: boolean;
+  reducedMotion: boolean;
   onPhaseChange: (phase: AgentPhase, liveCount: number) => void;
   onRevealSection: (sectionId: SectionId) => void;
   onRevealAll: () => void;
@@ -122,23 +106,53 @@ function measureTarget(targetId: AgentTargetId): RectBox | null {
   const rect = el.getBoundingClientRect();
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const inViewport = rect.bottom > 24 && rect.top < vh - 24 && rect.width > 0 && rect.height > 0;
+  const inViewport =
+    rect.bottom > 8 && rect.top < vh - 8 && rect.width > 0 && rect.height > 0;
 
   if (!inViewport) {
-    return { x: rect.left, y: rect.top, width: rect.width, height: rect.height, inViewport: false };
+    return {
+      x: rect.left,
+      y: rect.top,
+      width: rect.width,
+      height: rect.height,
+      inViewport: false,
+    };
   }
 
-  const pad = targetId === 'hero-title' ? 10 : 6;
-  const left = clamp(rect.left - pad, 10, vw - 40);
-  const top = clamp(rect.top - pad, 64, vh - 96);
-  const right = clamp(rect.right + pad, left + 60, vw - 10);
-  const bottom = clamp(rect.bottom + pad, top + 40, vh - 78);
+  // Allow the navbar outline to hug the floating top pill cleanly
+  const isNav = targetId === 'navbar';
+  const pad = isNav ? 6 : 12;
+  const minTop = isNav ? 4 : 68;
+  const left = clamp(rect.left - pad, 10, vw - 60);
+  const top = clamp(rect.top - pad, minTop, vh - 96);
+  const right = clamp(rect.right + pad, left + 80, vw - 10);
+  const bottom = clamp(rect.bottom + pad, top + (isNav ? 36 : 48), vh - 78);
 
   return {
     x: left,
     y: top,
     width: right - left,
     height: bottom - top,
+    inViewport: true,
+  };
+}
+
+function fallbackPreviewBox(stepIndex: number, vw: number, vh: number): RectBox {
+  const w = clamp(vw * 0.42, 220, 480);
+  const h = clamp(vh * 0.24, 110, 180);
+  const slots = [
+    { x: vw * 0.08, y: vh * 0.22 },
+    { x: vw - w - vw * 0.08, y: vh * 0.24 },
+    { x: vw * 0.12, y: vh * 0.44 },
+    { x: vw - w - vw * 0.1, y: vh * 0.4 },
+    { x: vw * 0.28, y: vh * 0.3 },
+  ];
+  const pt = slots[Math.max(0, stepIndex) % slots.length];
+  return {
+    x: clamp(pt.x, 16, vw - w - 16),
+    y: clamp(pt.y, 82, vh - h - 98),
+    width: w,
+    height: h,
     inViewport: true,
   };
 }
@@ -154,6 +168,32 @@ function getVisibleTargetRects(): { id: AgentTargetId; box: RectBox }[] {
   return results;
 }
 
+/**
+ * Clean static perimeter anchors keeping all 6 colored agents clearly visible
+ * around page edges without obstructing the headline, portrait, or buttons.
+ */
+function getEdgeConstellation(vw: number, vh: number): Record<AgentId, { x: number; y: number }> {
+  const isMobile = vw < 640;
+  if (isMobile) {
+    return {
+      architect: { x: 14, y: 120 },
+      builder: { x: clamp(vw - 92, 160, vw - 86), y: 132 },
+      uiux: { x: clamp(vw - 88, 160, vw - 80), y: 270 },
+      security: { x: 14, y: 290 },
+      reviewer: { x: clamp(vw - 98, 150, vw - 92), y: clamp(vh - 290, 420, vh - 190) },
+      devops: { x: clamp(vw - 92, 160, vw - 84), y: clamp(vh - 175, 520, vh - 120) },
+    };
+  }
+  return {
+    architect: { x: clamp(vw * 0.04, 14, 72), y: clamp(vh * 0.14, 76, 150) },
+    builder: { x: clamp(vw - 122, 160, vw - 118), y: clamp(vh * 0.18, 86, 180) },
+    uiux: { x: clamp(vw * 0.64, 190, vw - 220), y: clamp(vh * 0.3, 180, 290) },
+    reviewer: { x: clamp(vw - 134, 170, vw - 128), y: clamp(vh * 0.6, 360, vh - 190) },
+    security: { x: clamp(vw * 0.29, 340, vw * 0.35), y: clamp(vh * 0.39, 260, vh - 380) },
+    devops: { x: clamp(vw * 0.69, 170, vw - 190), y: clamp(vh * 0.72, 420, vh - 140) },
+  };
+}
+
 function CursorArrow({ color }: { color: string }) {
   return (
     <svg
@@ -162,7 +202,7 @@ function CursorArrow({ color }: { color: string }) {
       viewBox="0 0 18 18"
       fill="none"
       aria-hidden="true"
-      className="shrink-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)]"
+      className="shrink-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
     >
       <path
         d="M2.2 1.8L15.4 7.4L9.4 9.5L7.1 15.6L2.2 1.8Z"
@@ -178,17 +218,19 @@ function CursorArrow({ color }: { color: string }) {
 export function AgentOverlay({
   enabled,
   replayKey,
-  isSmallTouch,
+  reducedMotion,
   onPhaseChange,
   onRevealSection,
   onRevealAll,
 }: AgentOverlayProps) {
-  const [stepIndex, setStepIndex] = useState<number>(-1);
-  const [phase, setPhase] = useState<AgentPhase>('building');
+  const [stepIndex, setStepIndex] = useState<number>(0);
+  const [phase, setPhase] = useState<AgentPhase>(() =>
+    reducedMotion ? 'static' : 'building'
+  );
   const [activeBox, setActiveBox] = useState<RectBox | null>(null);
   const [idleTick, setIdleTick] = useState(0);
   const [viewport, setViewport] = useState(() => ({
-    w: typeof window !== 'undefined' ? window.innerWidth : 1280,
+    w: typeof window !== 'undefined' ? document.documentElement.clientWidth || window.innerWidth : 1280,
     h: typeof window !== 'undefined' ? window.innerHeight : 720,
   }));
 
@@ -203,46 +245,57 @@ export function AgentOverlay({
   // Keep viewport size synced
   useEffect(() => {
     const handleResize = () => {
-      setViewport({ w: window.innerWidth, h: window.innerHeight });
+      setViewport({
+        w: document.documentElement.clientWidth || window.innerWidth,
+        h: window.innerHeight,
+      });
     };
+    handleResize();
     window.addEventListener('resize', handleResize, { passive: true });
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Build -> Idle choreography lifecycle
+  // Build -> Idle (or Static under reduced motion) lifecycle
   useEffect(() => {
     if (!enabled) {
+      setPhase('off');
       setStepIndex(-1);
       setActiveBox(null);
-      setPhase('off');
       onRevealAll();
       onPhaseChange('off', 0);
+      return;
+    }
+
+    if (reducedMotion) {
+      // Respect reduced motion while keeping all 6 agents clearly visible & static
+      setPhase('static');
+      setStepIndex(0);
+      onRevealAll();
+      onPhaseChange('static', AGENTS.length);
       return;
     }
 
     const timers: number[] = [];
     setPhase('building');
     setStepIndex(0);
-    onPhaseChange('building', isSmallTouch ? 3 : AGENTS.length);
+    onPhaseChange('building', AGENTS.length);
 
     let elapsed = 0;
     TARGET_SEQUENCE.forEach((step, idx) => {
-      // Agent lands on target and draws wireframe box first
       timers.push(
         window.setTimeout(() => {
           setStepIndex(idx);
         }, elapsed)
       );
-      // Reveal section smoothly right after the box outlines it
       timers.push(
         window.setTimeout(() => {
           onRevealSection(step.sectionId);
-        }, elapsed + 180)
+        }, elapsed + 160)
       );
       elapsed += step.durationMs;
     });
 
-    // Transition smoothly into Idle Phase (3 gentle patrolling agents)
+    // After the opening sequence completes, leave 3 agents gently hovering
     timers.push(
       window.setTimeout(() => {
         setStepIndex(-1);
@@ -251,17 +304,17 @@ export function AgentOverlay({
         idleRectsRef.current = getVisibleTargetRects();
         onRevealAll();
         onPhaseChange('idle', IDLE_AGENT_IDS.length);
-      }, elapsed + 160)
+      }, elapsed + 120)
     );
 
     return () => {
       timers.forEach((t) => window.clearTimeout(t));
     };
-  }, [enabled, replayKey, isSmallTouch, onPhaseChange, onRevealSection, onRevealAll]);
+  }, [enabled, replayKey, reducedMotion, onPhaseChange, onRevealSection, onRevealAll]);
 
   // Track active target bounding rect on scroll & resize using rAF
   useEffect(() => {
-    if (!enabled || phase !== 'building' || !currentStep) {
+    if (!enabled || (phase !== 'building' && phase !== 'static') || !currentStep) {
       setActiveBox(null);
       return;
     }
@@ -270,27 +323,9 @@ export function AgentOverlay({
       const measured = measureTarget(currentStep.target);
       if (measured && measured.inViewport) {
         setActiveBox(measured);
-        return;
+      } else {
+        setActiveBox(fallbackPreviewBox(stepIndex, window.innerWidth, window.innerHeight));
       }
-
-      // If target is below the current viewport during the fast intro sweep,
-      // show a clean wireframe preview frame in the visible viewport lane so
-      // the user always sees the choreographed agents assembling sections.
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const slot = stepIndex % 4;
-      const frameW = clamp(vw * 0.44, 220, 480);
-      const frameH = clamp(vh * 0.24, 110, 190);
-      const xSlots = [vw * 0.08, vw - frameW - vw * 0.08, vw * 0.14, vw - frameW - vw * 0.12];
-      const ySlots = [vh * 0.22, vh * 0.34, vh * 0.48, vh * 0.28];
-
-      setActiveBox({
-        x: clamp(xSlots[slot], 16, vw - frameW - 16),
-        y: clamp(ySlots[slot], 78, vh - frameH - 96),
-        width: frameW,
-        height: frameH,
-        inViewport: true,
-      });
     };
 
     const scheduleUpdate = () => {
@@ -315,9 +350,9 @@ export function AgentOverlay({
     };
   }, [enabled, phase, currentStep, stepIndex]);
 
-  // Refresh visible targets & advance idle patrol waypoints smoothly
+  // Gentle idle patrol loop (skipped under reduced motion)
   useEffect(() => {
-    if (!enabled || phase !== 'idle') return;
+    if (!enabled || phase !== 'idle' || reducedMotion) return;
 
     const refresh = () => {
       idleRectsRef.current = getVisibleTargetRects();
@@ -333,57 +368,36 @@ export function AgentOverlay({
       window.removeEventListener('scroll', refresh);
       window.removeEventListener('resize', refresh);
     };
-  }, [enabled, phase]);
+  }, [enabled, phase, reducedMotion]);
 
-  // Compute cursor poses (strictly x/y/opacity/scale GPU transforms)
+  // Compute poses — ALL 6 agents start visible immediately on load and during Build/Static
   const poses = useMemo<Record<AgentId, CursorPose>>(() => {
-    const base: Record<AgentId, CursorPose> = {
-      architect: { x: 40, y: 120, visible: false, tag: 'Architect' },
-      builder: { x: viewport.w - 150, y: 160, visible: false, tag: 'Builder' },
-      uiux: { x: viewport.w * 0.55, y: 140, visible: false, tag: 'UI/UX' },
-      reviewer: { x: viewport.w - 140, y: viewport.h - 160, visible: false, tag: 'Reviewer' },
-      security: { x: 48, y: viewport.h - 180, visible: false, tag: 'Security' },
-      devops: { x: viewport.w * 0.72, y: viewport.h - 150, visible: false, tag: 'DevOps' },
-    };
+    const constellation = getEdgeConstellation(viewport.w, viewport.h);
+    const result = {} as Record<AgentId, CursorPose>;
 
-    if (!enabled) return base;
+    AGENTS.forEach((agent) => {
+      result[agent.id] = {
+        x: constellation[agent.id].x,
+        y: constellation[agent.id].y,
+        visible: enabled && (phase === 'building' || phase === 'static'),
+        tag: agent.name,
+      };
+    });
+
+    if (!enabled) return result;
 
     if (phase === 'building' && currentStep && activeBox) {
-      const ordered: AgentId[] = [
-        currentStep.primaryAgent,
-        ...currentStep.supportingAgents,
-        ...AGENTS.map((a) => a.id).filter(
-          (id) =>
-            id !== currentStep.primaryAgent && !currentStep.supportingAgents.includes(id)
-        ),
-      ];
-
-      // Position active agent near the box's top-left corner, supporting agents around edges
-      const anchors = [
-        { rx: 0.04, ry: 0.04 },
-        { rx: 0.88, ry: 0.14 },
-        { rx: 0.78, ry: 0.86 },
-        { rx: 0.12, ry: 0.82 },
-        { rx: 0.52, ry: 0.06 },
-        { rx: 0.92, ry: 0.56 },
-      ];
-
-      const maxVisible = isSmallTouch ? 3 : AGENTS.length;
-
-      ordered.forEach((id, idx) => {
-        const anchor = anchors[idx % anchors.length];
-        const cfg = getAgent(id);
-        const rawX = activeBox.x + activeBox.width * anchor.rx;
-        const rawY = activeBox.y + activeBox.height * anchor.ry;
-        base[id] = {
-          x: clamp(rawX, 16, viewport.w - 130),
-          y: clamp(rawY, 72, viewport.h - 104),
-          visible: idx < maxVisible,
-          tag: idx === 0 ? `${cfg.name} · ${currentStep.target}` : cfg.name,
-        };
-      });
-
-      return base;
+      // Keep the primary agent pinned cleanly to the active wireframe corner,
+      // while the other 5 stay clearly visible in crisp non-overlapping margin spots
+      const activeCfg = getAgent(currentStep.primaryAgent);
+      const isNav = currentStep.target === 'navbar';
+      result[currentStep.primaryAgent] = {
+        x: clamp(activeBox.x + 8, 12, viewport.w - 138),
+        y: clamp(isNav ? activeBox.y + activeBox.height + 6 : activeBox.y + 8, 62, viewport.h - 102),
+        visible: true,
+        tag: `${activeCfg.name} · ${currentStep.target}`,
+      };
+      return result;
     }
 
     if (phase === 'idle') {
@@ -392,27 +406,22 @@ export function AgentOverlay({
         const cfg = getAgent(id);
         if (visibles.length > 0) {
           const chosen = visibles[(idleTick + idx) % visibles.length].box;
-          const cornerOffsets = [
-            { rx: 0.03, ry: 0.12 },
-            { rx: 0.86, ry: 0.22 },
-            { rx: 0.76, ry: 0.82 },
+          const spots = [
+            { rx: 0.04, ry: 0.14 },
+            { rx: 0.88, ry: 0.24 },
+            { rx: 0.82, ry: 0.78 },
           ];
-          const off = cornerOffsets[idx % cornerOffsets.length];
-          base[id] = {
-            x: clamp(chosen.x + chosen.width * off.rx, 20, viewport.w - 122),
-            y: clamp(chosen.y + chosen.height * off.ry, 78, viewport.h - 104),
+          const off = spots[idx % spots.length];
+          result[id] = {
+            x: clamp(chosen.x + chosen.width * off.rx, 16, viewport.w - 122),
+            y: clamp(chosen.y + chosen.height * off.ry, 74, viewport.h - 104),
             visible: true,
             tag: cfg.name,
           };
         } else {
-          const fallback = [
-            { x: 32, y: 120 + (idleTick % 3) * 32 },
-            { x: viewport.w - 128, y: 150 + (idleTick % 3) * 28 },
-            { x: viewport.w - 136, y: viewport.h - 140 - (idleTick % 2) * 24 },
-          ][idx];
-          base[id] = {
-            x: clamp(fallback.x, 16, viewport.w - 120),
-            y: clamp(fallback.y, 76, viewport.h - 100),
+          result[id] = {
+            x: constellation[id].x,
+            y: constellation[id].y + (idleTick % 2 === 0 ? -8 : 8),
             visible: true,
             tag: cfg.name,
           };
@@ -420,112 +429,115 @@ export function AgentOverlay({
       });
     }
 
-    return base;
-  }, [enabled, phase, currentStep, activeBox, idleTick, viewport, isSmallTouch]);
+    return result;
+  }, [enabled, phase, currentStep, activeBox, idleTick, viewport]);
 
   if (!enabled) return null;
 
   const activeAgent = currentStep ? getAgent(currentStep.primaryAgent) : null;
+  const labelBelow = activeBox ? activeBox.y < 36 : false;
 
   return (
     <div
+      data-testid="agent-overlay"
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-50 overflow-hidden select-none"
     >
-      {/* Crisp dashed wireframe selection rectangle with 4 corner resize handles */}
-      <AnimatePresence>
-        {phase === 'building' && currentStep && activeBox && activeAgent && (
-          <motion.div
-            key={`wireframe-${replayKey}`}
-            initial={{
-              opacity: 0,
-              x: activeBox.x,
-              y: activeBox.y,
-              scale: 0.96,
-            }}
-            animate={{
-              opacity: 1,
-              x: activeBox.x,
-              y: activeBox.y,
-              scale: 1,
-            }}
-            exit={{ opacity: 0, scale: 0.98 }}
-            transition={{
-              x: { type: 'spring', stiffness: 210, damping: 28, mass: 0.8 },
-              y: { type: 'spring', stiffness: 210, damping: 28, mass: 0.8 },
-              scale: { duration: 0.25, ease: [0.22, 1, 0.36, 1] },
-              opacity: { duration: 0.22 },
-            }}
-            className="absolute left-0 top-0 border border-dashed will-change-transform"
-            style={{
-              width: activeBox.width,
-              height: activeBox.height,
-              borderColor: `${activeAgent.color}CC`,
-              backgroundColor: `${activeAgent.color}08`,
-            }}
+      {/* Thin dashed wireframe selection outline with 4 corner resize handles */}
+      {(phase === 'building' || phase === 'static') && currentStep && activeBox && activeAgent && (
+        <motion.div
+          key={`wireframe-${replayKey}`}
+          data-testid="agent-selection-box"
+          initial={false}
+          animate={{
+            opacity: 1,
+            x: activeBox.x,
+            y: activeBox.y,
+          }}
+          transition={
+            reducedMotion
+              ? { duration: 0 }
+              : {
+                  x: { type: 'spring', stiffness: 220, damping: 28, mass: 0.8 },
+                  y: { type: 'spring', stiffness: 220, damping: 28, mass: 0.8 },
+                }
+          }
+          className="absolute left-0 top-0 border border-dashed will-change-transform"
+          style={{
+            width: activeBox.width,
+            height: activeBox.height,
+            borderColor: `${activeAgent.color}E6`,
+            backgroundColor: `${activeAgent.color}0A`,
+          }}
+        >
+          {/* 4 Corner Handles */}
+          <span
+            className="absolute -left-[4px] -top-[4px] h-[8px] w-[8px] bg-[#0A0A0A]"
+            style={{ border: `1.5px solid ${activeAgent.color}` }}
+          />
+          <span
+            className="absolute -right-[4px] -top-[4px] h-[8px] w-[8px] bg-[#0A0A0A]"
+            style={{ border: `1.5px solid ${activeAgent.color}` }}
+          />
+          <span
+            className="absolute -bottom-[4px] -left-[4px] h-[8px] w-[8px] bg-[#0A0A0A]"
+            style={{ border: `1.5px solid ${activeAgent.color}` }}
+          />
+          <span
+            className="absolute -bottom-[4px] -right-[4px] h-[8px] w-[8px] bg-[#0A0A0A]"
+            style={{ border: `1.5px solid ${activeAgent.color}` }}
+          />
+
+          {/* High-contrast monospace target badge */}
+          <div
+            className={`absolute left-0 inline-flex items-center gap-1.5 rounded-[2px] px-2 py-[2px] font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-[#0A0A0A] shadow-[0_4px_12px_rgba(0,0,0,0.75)] ${
+              labelBelow ? '-bottom-[23px]' : '-top-[22px]'
+            }`}
+            style={{ backgroundColor: activeAgent.color }}
           >
-            {/* 4 Corner Resize Handles */}
-            <span
-              className="absolute -left-[4px] -top-[4px] h-[8px] w-[8px] bg-[#0A0A0A]"
-              style={{ border: `1.5px solid ${activeAgent.color}` }}
-            />
-            <span
-              className="absolute -right-[4px] -top-[4px] h-[8px] w-[8px] bg-[#0A0A0A]"
-              style={{ border: `1.5px solid ${activeAgent.color}` }}
-            />
-            <span
-              className="absolute -bottom-[4px] -left-[4px] h-[8px] w-[8px] bg-[#0A0A0A]"
-              style={{ border: `1.5px solid ${activeAgent.color}` }}
-            />
-            <span
-              className="absolute -bottom-[4px] -right-[4px] h-[8px] w-[8px] bg-[#0A0A0A]"
-              style={{ border: `1.5px solid ${activeAgent.color}` }}
-            />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#0A0A0A]/80" />
+            <span>{activeAgent.name}</span>
+            <span className="opacity-75">#{currentStep.target}</span>
+            <span className="hidden opacity-75 sm:inline">— {currentStep.label}</span>
+          </div>
+        </motion.div>
+      )}
 
-            {/* Target Label Badge */}
-            <div
-              className="absolute -top-[21px] left-0 inline-flex items-center gap-1.5 rounded-[2px] px-1.5 py-[2px] font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-[#0A0A0A]"
-              style={{ backgroundColor: activeAgent.color }}
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-[#0A0A0A]/80" />
-              <span>{activeAgent.name}</span>
-              <span className="opacity-70">#{currentStep.target}</span>
-              <span className="hidden opacity-65 sm:inline">— {currentStep.label}</span>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Color-coded SVG arrow cursors + monospace pill badges */}
+      {/* All 6 color-coded SVG cursor icons + legible monospace pill labels */}
       {AGENTS.map((agent) => {
         const pose = poses[agent.id];
         return (
           <motion.div
             key={agent.id}
+            data-testid={`agent-cursor-${agent.id}`}
             initial={false}
             animate={{
               x: pose.x,
               y: pose.y,
               opacity: pose.visible ? 1 : 0,
-              scale: pose.visible ? 1 : 0.85,
+              scale: pose.visible ? 1 : 0.9,
             }}
-            transition={{
-              x:
-                phase === 'idle'
-                  ? { duration: 2.4, ease: [0.42, 0, 0.58, 1] }
-                  : { type: 'spring', stiffness: 190, damping: 24, mass: 0.75 },
-              y:
-                phase === 'idle'
-                  ? { duration: 2.4, ease: [0.42, 0, 0.58, 1] }
-                  : { type: 'spring', stiffness: 190, damping: 24, mass: 0.75 },
-              opacity: { duration: 0.25 },
-              scale: { duration: 0.25 },
-            }}
+            transition={
+              reducedMotion
+                ? { duration: 0 }
+                : {
+                    x:
+                      phase === 'idle'
+                        ? { duration: 2.2, ease: [0.42, 0, 0.58, 1] }
+                        : { type: 'spring', stiffness: 185, damping: 24, mass: 0.75 },
+                    y:
+                      phase === 'idle'
+                        ? { duration: 2.2, ease: [0.42, 0, 0.58, 1] }
+                        : { type: 'spring', stiffness: 185, damping: 24, mass: 0.75 },
+                    opacity: { duration: 0.2 },
+                    scale: { duration: 0.2 },
+                  }
+            }
             className="absolute left-0 top-0 flex items-start gap-0.5 will-change-transform"
           >
             <CursorArrow color={agent.color} />
             <span
-              className="mt-3 whitespace-nowrap rounded-[3px] px-1.5 py-[2px] font-mono text-[9px] font-semibold tracking-tight text-[#0A0A0A] shadow-[0_6px_16px_rgba(0,0,0,0.75)]"
+              className="mt-3 whitespace-nowrap rounded-[3px] px-2 py-[2px] font-mono text-[10px] font-bold tracking-tight text-[#0A0A0A] shadow-[0_6px_16px_rgba(0,0,0,0.85)]"
               style={{ backgroundColor: agent.color }}
             >
               {pose.tag}
