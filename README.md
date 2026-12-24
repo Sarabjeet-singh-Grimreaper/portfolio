@@ -27,19 +27,15 @@ npm run preview
 
 ## GitHub Pages Deployment
 
-The repository includes `.github/workflows/deploy.yml`, which builds `dist/` and deploys automatically to GitHub Pages on pushes to `main` (or manual runs via **Actions**).
+The repository includes `.github/workflows/deploy.yml`, which installs dependencies via `npm ci`, type-checks, builds `dist/`, and deploys automatically to GitHub Pages on pushes to `main` (or manual runs via **Actions**).
 
-### How Vite `base` is resolved (`vite.config.ts`)
+`vite.config.ts` is configured with `base: '/portfolio/'` for:
+- Repository: `https://github.com/Sarabjeet-singh-Grimreaper/portfolio`
+- Site URL: `https://sarabjeet-singh-grimreaper.github.io/portfolio/`
 
-1. If `VITE_BASE_PATH` is explicitly set (e.g. `VITE_BASE_PATH="/custom/"`), that value is used.
-2. In GitHub Actions, `GITHUB_REPOSITORY` is read automatically:
-   - **`<username>.github.io`** repo → `base: '/'` → `https://<username>.github.io/`
-   - **Any project repo** (e.g. `portfolio`) → `base: '/portfolio/'` → `https://<username>.github.io/portfolio/`
-3. Locally without env vars → `base: './'`.
+### Enable GitHub Pages
 
-### Setup Steps
-
-1. Initialize and push this `portfolio/` folder as its **own** GitHub repository (recommended: either `portfolio` or `Sarabjeet-singh-Grimreaper.github.io`), keeping it separate from your profile README repository (`Sarabjeet-singh-Grimreaper/Sarabjeet-singh-Grimreaper`).
-2. On GitHub, go to **Settings → Pages**.
-3. Under **Build and deployment → Source**, choose **GitHub Actions**.
-4. Push to `main` (or trigger **Deploy Portfolio to GitHub Pages** from the **Actions** tab).
+1. Push these changes to the `main` branch.
+2. Open **Repository Settings → Pages**.
+3. Under **Build and deployment**, select **GitHub Actions** as the source.
+4. Confirm the **Deploy Portfolio to GitHub Pages** workflow succeeds in the **Actions** tab.
