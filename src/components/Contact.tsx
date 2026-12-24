@@ -1,4 +1,4 @@
-import { ArrowUpRight, Github, Linkedin, Mail } from 'lucide-react';
+import { Github, Linkedin, Mail } from 'lucide-react';
 import { AGENTS, CONTACT_EMAIL, SOCIAL_LINKS } from '../data/portfolio';
 import { BuildReveal } from './BuildReveal';
 
@@ -7,168 +7,149 @@ interface ContactProps {
   reducedMotion: boolean;
 }
 
+const CLUSTER_OFFSETS = [
+  '-rotate-3 translate-y-0',
+  'rotate-2 -translate-y-1',
+  '-rotate-1 translate-y-1',
+  'rotate-3 translate-y-0',
+  '-rotate-2 translate-y-1',
+  'rotate-1 -translate-y-0.5',
+];
+
 export function Contact({ revealed, reducedMotion }: ContactProps) {
+  const isPlaceholderEmail = CONTACT_EMAIL.toLowerCase().includes('example.com');
+
   return (
     <footer
       id="contact"
       data-agent-section="contact"
-      className="bg-[#050505] pb-28 pt-20 sm:pb-32 sm:pt-24 lg:pt-28"
+      className="bg-[#050505] pb-28 pt-16 sm:pb-32 sm:pt-20"
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14">
-        <BuildReveal revealed={revealed} reducedMotion={reducedMotion}>
-          <h2 className="font-display text-[clamp(2.8rem,6vw,4.75rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.02em] text-[#F5F5F5]">
-            LET&apos;S WORK <span className="text-[#F04416]">TOGETHER.</span>
-          </h2>
-        </BuildReveal>
-
-        <div className="mt-12 grid grid-cols-1 gap-px border border-[#1E1E1E] bg-[#1E1E1E] lg:grid-cols-3">
-          {/* Left Column: Headline, availability note, Email CTA */}
+      <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          {/* Left Column: Big headline, availability note, email CTA */}
           <BuildReveal
             revealed={revealed}
             reducedMotion={reducedMotion}
-            delay={0.05}
-            className="flex"
+            className="lg:col-span-5"
           >
-            <div className="flex w-full flex-col justify-between bg-[#0C0C0C] p-7 sm:p-9">
-              <div>
-                <p className="font-display text-3xl font-extrabold uppercase leading-[0.95] text-[#F5F5F5] sm:text-4xl">
-                  READY TO BUILD SOMETHING USEFUL?
-                </p>
-                <p className="mt-4 max-w-[34ch] font-sans text-sm leading-relaxed text-[#BDBDBD] sm:text-[15px]">
-                  Open to SDE internships, AI engineering roles, and freelance builds.
-                </p>
-              </div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F04416]">
+              CONTACT
+            </p>
+            <h2 className="mt-2 font-poster text-[clamp(3rem,6.6vw,4.9rem)] uppercase leading-[0.89] tracking-[-0.01em] text-[#F5F5F5]">
+              LET&apos;S WORK
+              <br />
+              <span className="text-[#F04416]">TOGETHER.</span>
+            </h2>
+            <p className="mt-5 max-w-[34ch] font-sans text-xs leading-relaxed text-[#A8A8A8] sm:text-sm">
+              Open to SDE internships, AI engineering roles, and freelance builds.
+            </p>
 
-              <div className="mt-8">
-                <a
-                  href={`mailto:${CONTACT_EMAIL}`}
-                  className="inline-flex items-center gap-2 bg-[#F04416] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#050505] transition-colors hover:bg-[#FF5722]"
-                >
-                  <span>EMAIL ME</span>
-                  <span aria-hidden="true">→</span>
-                </a>
-              </div>
+            <div className="mt-7">
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="inline-flex items-center gap-2 rounded-[2px] bg-[#F04416] px-4 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#050505] transition-colors hover:bg-[#FF5526] sm:text-[11px]"
+              >
+                <span>EMAIL ME</span>
+                <span aria-hidden="true">→</span>
+              </a>
             </div>
           </BuildReveal>
 
-          {/* Center Column: Direct Social & Email Links */}
+          {/* Center Column: Clean icon + link stack directly on black */}
           <BuildReveal
             revealed={revealed}
             reducedMotion={reducedMotion}
-            delay={0.1}
-            className="flex"
+            delay={0.08}
+            className="lg:col-span-4"
           >
-            <div className="flex w-full flex-col justify-center bg-[#0C0C0C] p-7 sm:p-9">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8F8F8F]">
-                Direct Channels
-              </p>
+            <ul className="space-y-5">
+              <li>
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="group flex items-start gap-3.5 transition-colors"
+                >
+                  <Mail
+                    className="mt-1 h-4 w-4 shrink-0 text-[#707070] transition-colors group-hover:text-[#F04416]"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <span className="block font-mono text-[9px] uppercase tracking-[0.16em] text-[#666666]">
+                      Email
+                      {isPlaceholderEmail && (
+                        <span className="ml-1.5 text-[#F04416]">(Placeholder — Replace)</span>
+                      )}
+                    </span>
+                    <span className="mt-0.5 block break-all font-sans text-xs font-medium text-[#E0E0E0] transition-colors group-hover:text-[#F04416] sm:text-sm">
+                      {CONTACT_EMAIL}
+                    </span>
+                  </div>
+                </a>
+              </li>
 
-              <ul className="mt-5 divide-y divide-[#1E1E1E]">
-                {SOCIAL_LINKS.map((link) => {
-                  const Icon = link.label === 'GitHub' ? Github : Linkedin;
-                  return (
-                    <li key={link.label} className="py-4 first:pt-0">
-                      <a
-                        href={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group flex items-start justify-between gap-3 transition-colors"
-                      >
-                        <div className="flex items-start gap-3">
-                          <Icon
-                            className="mt-0.5 h-4 w-4 shrink-0 text-[#F04416]"
-                            aria-hidden="true"
-                          />
-                          <div>
-                            <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#8F8F8F]">
-                              {link.label}
-                            </span>
-                            <span className="mt-0.5 block break-all font-sans text-sm text-[#E5E5E5] transition-colors group-hover:text-[#F04416]">
-                              {link.display}
-                            </span>
-                          </div>
-                        </div>
-                        <ArrowUpRight
-                          className="mt-0.5 h-4 w-4 shrink-0 text-[#666666] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#F04416]"
-                          aria-hidden="true"
-                        />
-                      </a>
-                    </li>
-                  );
-                })}
-
-                <li className="pt-4">
-                  <a
-                    href={`mailto:${CONTACT_EMAIL}`}
-                    className="group flex items-start justify-between gap-3 transition-colors"
-                  >
-                    <div className="flex items-start gap-3">
-                      <Mail
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#F04416]"
+              {SOCIAL_LINKS.map((link) => {
+                const Icon = link.label === 'GitHub' ? Github : Linkedin;
+                return (
+                  <li key={link.label}>
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-start gap-3.5 transition-colors"
+                    >
+                      <Icon
+                        className="mt-1 h-4 w-4 shrink-0 text-[#707070] transition-colors group-hover:text-[#F04416]"
                         aria-hidden="true"
                       />
                       <div>
-                        <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#8F8F8F]">
-                          Email <span className="text-[#F04416]">(Placeholder — Replace)</span>
+                        <span className="block font-mono text-[9px] uppercase tracking-[0.16em] text-[#666666]">
+                          {link.label}
                         </span>
-                        <span className="mt-0.5 block break-all font-mono text-xs text-[#E5E5E5] transition-colors group-hover:text-[#F04416] sm:text-[13px]">
-                          {CONTACT_EMAIL}
+                        <span className="mt-0.5 block break-all font-sans text-xs font-medium text-[#E0E0E0] transition-colors group-hover:text-[#F04416] sm:text-sm">
+                          {link.display}
                         </span>
                       </div>
-                    </div>
-                    <ArrowUpRight
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#666666] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#F04416]"
-                      aria-hidden="true"
-                    />
-                  </a>
-                </li>
-              </ul>
-            </div>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
           </BuildReveal>
 
-          {/* Right Column: Stacked Closing Graphic + Resting Agent Pills */}
+          {/* Right Column: Stacked Closing Graphic + Organic Resting Agent Pill Cluster */}
           <BuildReveal
             revealed={revealed}
             reducedMotion={reducedMotion}
-            delay={0.15}
-            className="flex"
+            delay={0.14}
+            className="lg:col-span-3 lg:text-right"
           >
-            <div className="flex w-full flex-col justify-between bg-[#0C0C0C] p-7 sm:p-9">
-              <p className="font-display text-[clamp(3.1rem,5.2vw,4.6rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.02em] text-[#F5F5F5]">
-                SHIP IT
-                <br />
-                FOR
-                <br />
-                <span className="text-[#F04416]">REAL.</span>
-              </p>
+            <p className="font-poster text-[clamp(2.8rem,4.6vw,3.9rem)] uppercase leading-[0.87] text-[#F5F5F5]">
+              SHIP IT
+              <br />
+              <span className="text-[#F04416]">FOR REAL.</span>
+            </p>
 
-              <div className="mt-8 border-t border-[#1E1E1E] pt-5">
-                <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7D7D7D]">
-                  Build Crew — Resting
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {AGENTS.map((agent) => (
-                    <span
-                      key={agent.id}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#222222] bg-[#070707] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[#B8B8B8]"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="h-1.5 w-1.5 rounded-full"
-                        style={{ backgroundColor: agent.color }}
-                      />
-                      {agent.name}
-                    </span>
-                  ))}
-                </div>
-              </div>
+            {/* Staggered resting cluster of colored agent pills */}
+            <div className="mt-7 flex flex-wrap gap-2 lg:justify-end">
+              {AGENTS.map((agent, idx) => (
+                <span
+                  key={agent.id}
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-[#050505] shadow-[0_6px_18px_rgba(0,0,0,0.65)] ${
+                    CLUSTER_OFFSETS[idx % CLUSTER_OFFSETS.length]
+                  }`}
+                  style={{ backgroundColor: agent.color }}
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#050505]/70" />
+                  {agent.name}
+                </span>
+              ))}
             </div>
           </BuildReveal>
         </div>
 
-        {/* Minimal copyright bar */}
-        <div className="mt-8 flex flex-col justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373] sm:flex-row sm:items-center">
-          <span>© 2026 Sarabjeet Singh — Mohali, Punjab</span>
+        {/* Minimal copyright line */}
+        <div className="mt-20 flex flex-col justify-between gap-2 border-t border-[#161616] pt-6 font-mono text-[9px] uppercase tracking-[0.16em] text-[#575757] sm:flex-row sm:items-center sm:text-[10px]">
+          <span>© 2026 Sarabjeet Singh</span>
           <span>Built with React • Vite • TypeScript • Tailwind • Framer Motion</span>
         </div>
       </div>

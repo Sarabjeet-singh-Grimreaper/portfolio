@@ -277,23 +277,23 @@ export function AgentOverlay({
     if (isIdle) {
       const waypoints: Record<AgentId, { x: number; y: number }[]> = {
         architect: [
-          { x: 48, y: 126 },
-          { x: 72, y: 210 },
-          { x: 42, y: 310 },
+          { x: 32, y: 120 },
+          { x: 48, y: 200 },
+          { x: 28, y: 290 },
         ],
         builder: [
-          { x: viewport.w - 142, y: 170 },
-          { x: viewport.w - 168, y: 290 },
-          { x: viewport.w - 134, y: 230 },
+          { x: viewport.w - 130, y: 145 },
+          { x: viewport.w - 148, y: 245 },
+          { x: viewport.w - 122, y: 195 },
         ],
         uiux: [
-          { x: viewport.w - 164, y: viewport.h - 148 },
-          { x: viewport.w - 220, y: viewport.h - 178 },
-          { x: 64, y: viewport.h - 156 },
+          { x: viewport.w - 140, y: viewport.h - 132 },
+          { x: viewport.w - 178, y: viewport.h - 160 },
+          { x: 44, y: viewport.h - 142 },
         ],
-        reviewer: [{ x: viewport.w - 140, y: viewport.h - 120 }],
-        security: [{ x: 60, y: viewport.h - 120 }],
-        devops: [{ x: viewport.w * 0.6, y: 120 }],
+        reviewer: [{ x: viewport.w - 130, y: viewport.h - 120 }],
+        security: [{ x: 44, y: viewport.h - 120 }],
+        devops: [{ x: viewport.w * 0.65, y: 110 }],
       };
 
       IDLE_AGENTS.forEach((id) => {
@@ -361,10 +361,10 @@ export function AgentOverlay({
 
             {/* Section Inspection Label */}
             <div
-              className="absolute left-2.5 top-2 inline-flex items-center gap-1.5 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#0A0A0A]"
+              className="absolute left-2.5 top-2 inline-flex items-center gap-1.5 rounded-[2px] px-1.5 py-[2px] font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-[#050505]"
               style={{ backgroundColor: activeAgentCfg.color }}
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-[#0A0A0A]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#050505]/75" />
               <span>{activeAgentCfg.name}</span>
               <span className="hidden opacity-75 sm:inline">// {currentStep.statusText}</span>
             </div>
@@ -403,7 +403,7 @@ export function AgentOverlay({
             >
               <CursorSvg color={agent.color} />
               <span
-                className="mt-3 whitespace-nowrap rounded-full px-2 py-[2px] font-mono text-[10px] font-semibold tracking-tight text-[#0A0A0A] shadow-[0_4px_14px_rgba(0,0,0,0.45)]"
+                className="mt-2.5 whitespace-nowrap rounded-[3px] px-1.5 py-[2px] font-mono text-[9px] font-semibold tracking-tight text-[#050505] shadow-[0_4px_14px_rgba(0,0,0,0.65)]"
                 style={{ backgroundColor: agent.color }}
               >
                 {target.label}

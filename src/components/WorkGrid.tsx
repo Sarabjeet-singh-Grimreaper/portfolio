@@ -6,83 +6,120 @@ interface WorkGridProps {
   reducedMotion: boolean;
 }
 
+const WORK_SUMMARY = [
+  { value: '04', label: 'Featured Builds' },
+  { value: '03', label: 'Domains Covered' },
+  { value: '06+', label: 'Total Shipped' },
+];
+
 export function WorkGrid({ revealed, reducedMotion }: WorkGridProps) {
   return (
     <section
       id="work"
       data-agent-section="work"
-      className="border-b border-[#1E1E1E] bg-[#050505] py-20 sm:py-24 lg:py-28"
+      className="bg-[#050505] py-20 sm:py-24 lg:py-28"
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14">
+      <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <BuildReveal revealed={revealed} reducedMotion={reducedMotion}>
-          <div className="flex flex-col justify-between gap-4 border-b border-[#1E1E1E] pb-8 sm:flex-row sm:items-end">
-            <div>
-              <h2 className="font-display text-[clamp(2.8rem,6vw,4.75rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.02em] text-[#F5F5F5]">
-                WORK THAT <span className="text-[#F04416]">SHIPS.</span>
+          <div className="grid grid-cols-1 items-end gap-10 pb-12 lg:grid-cols-12 lg:gap-8">
+            <div className="lg:col-span-7">
+              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-[#F04416]">
+                SELECTED WORK
+              </p>
+              <h2 className="mt-2 font-poster text-[clamp(3rem,7.2vw,5.4rem)] uppercase leading-[0.9] tracking-[-0.01em] text-[#F5F5F5]">
+                WORK THAT
+                <br />
+                <span className="text-[#F04416]">SHIPS.</span>
               </h2>
             </div>
-            <p className="max-w-[34ch] font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-[#9A9A9A] sm:text-right">
-              Selected builds across voice-first apps, public-good NLP, explainable ML, and ERP systems.
-            </p>
+
+            <div className="lg:col-span-5">
+              <p className="max-w-[44ch] font-sans text-xs leading-relaxed text-[#9C9C9C] sm:text-sm">
+                Voice-first apps, civic-tech NLP architecture, explainable ML, and
+                full-stack systems. Every build went from problem statement to working
+                software.
+              </p>
+
+              <dl className="mt-7 grid grid-cols-3 gap-4 border-t border-[#1B1B1B] pt-5">
+                {WORK_SUMMARY.map((item) => (
+                  <div key={item.label}>
+                    <dt className="sr-only">{item.label}</dt>
+                    <dd className="font-poster text-3xl leading-none text-[#F5F5F5] sm:text-4xl">
+                      {item.value}
+                      <span className="text-[#F04416]">.</span>
+                    </dd>
+                    <p className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-[#707070]">
+                      {item.label}
+                    </p>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
         </BuildReveal>
 
-        {/* Crisp hairline-divided 2x2 editorial grid */}
-        <div className="mt-10 grid grid-cols-1 gap-px border border-[#1E1E1E] bg-[#1E1E1E] md:grid-cols-2">
+        {/* Open minimal 2x2 editorial grid matching the reference video */}
+        <div className="grid grid-cols-1 border-t border-[#1B1B1B] md:grid-cols-2">
           {PROJECTS.map((project, idx) => (
             <BuildReveal
               key={project.number}
               revealed={revealed}
               reducedMotion={reducedMotion}
-              delay={idx * 0.07}
-              className="flex h-full"
+              delay={idx * 0.06}
+              className={`flex h-full border-b border-[#1B1B1B] ${
+                idx % 2 === 0 ? 'md:border-r md:pr-10 lg:pr-14' : 'md:pl-10 lg:pl-14'
+              }`}
             >
-              <article className="group flex w-full flex-col justify-between bg-[#0C0C0C] p-6 transition-colors duration-200 hover:bg-[#111111] sm:p-8 lg:p-10">
+              <article className="group flex w-full flex-col justify-between py-10 sm:py-12">
                 <div>
                   <div className="flex items-start justify-between gap-4">
-                    <span className="font-display text-3xl font-extrabold leading-none tracking-[-0.02em] text-[#F04416] sm:text-4xl">
+                    <span className="font-poster text-3xl leading-none text-[#F04416] sm:text-4xl">
                       {project.number}
                     </span>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7D7D7D] sm:text-[11px]">
+                    <span className="pt-1 font-mono text-[9px] uppercase tracking-[0.16em] text-[#666666] sm:text-[10px]">
                       {project.meta}
                     </span>
                   </div>
 
-                  <h3 className="mt-4 font-display text-3xl font-bold uppercase leading-[0.96] tracking-[-0.01em] text-[#F5F5F5] transition-colors duration-200 group-hover:text-[#F04416] sm:text-4xl">
+                  <h3 className="mt-3 font-poster text-[clamp(2rem,3.6vw,3rem)] uppercase leading-[0.95] text-[#F5F5F5] transition-colors duration-200 group-hover:text-[#F04416]">
                     {project.title}
                   </h3>
 
-                  <p className="mt-3 max-w-[54ch] font-sans text-sm leading-relaxed text-[#C7C7C7] sm:text-[15px]">
+                  <p className="mt-3 max-w-[56ch] font-sans text-xs leading-relaxed text-[#B5B5B5] sm:text-sm">
                     {project.description}
                   </p>
 
-                  <ul className="mt-5 space-y-2 border-t border-[#1E1E1E] pt-5">
+                  <ul className="mt-5 space-y-2">
                     {project.highlights.map((bullet) => (
                       <li
                         key={bullet}
-                        className="flex items-start gap-2.5 font-sans text-xs leading-relaxed text-[#A3A3A3] sm:text-sm"
+                        className="flex items-start gap-2.5 font-sans text-xs leading-relaxed text-[#8C8C8C] sm:text-[13px]"
                       >
-                        <span
-                          aria-hidden="true"
-                          className="mt-[7px] h-1.5 w-1.5 shrink-0 bg-[#F04416]"
-                        />
+                        <span aria-hidden="true" className="text-[#F04416]">
+                          —
+                        </span>
                         <span>{bullet}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                {/* Monospace tech tags */}
-                <ul className="mt-7 flex flex-wrap gap-2" aria-label={`${project.title} stack`}>
-                  {project.stack.map((tech) => (
-                    <li
-                      key={tech}
-                      className="border border-[#242424] bg-[#070707] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#D4D4D4] sm:text-[11px]"
-                    >
-                      {tech}
-                    </li>
-                  ))}
-                </ul>
+                {/* Compact bottom hairline tag row */}
+                <div className="mt-7 border-t border-[#161616] pt-4">
+                  <ul
+                    className="flex flex-wrap items-center gap-x-4 gap-y-1.5"
+                    aria-label={`${project.title} stack`}
+                  >
+                    {project.stack.map((tech) => (
+                      <li
+                        key={tech}
+                        className="font-mono text-[10px] tracking-[0.06em] text-[#7F7F7F]"
+                      >
+                        {tech}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </article>
             </BuildReveal>
           ))}

@@ -6,54 +6,40 @@ interface NavbarProps {
 
 export function Navbar({ activeSection }: NavbarProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-[#1E1E1E] bg-[#050505]/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-14">
-        {/* Orange geometric monogram */}
+    <header className="pointer-events-none fixed inset-x-0 top-4 z-30 flex justify-center px-4 sm:top-5">
+      <nav
+        aria-label="Primary navigation"
+        className="pointer-events-auto flex items-center gap-4 rounded-full border border-[#222222]/90 bg-[#0A0A0A]/80 px-2.5 py-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.75)] backdrop-blur-md sm:gap-6 sm:px-3"
+      >
+        {/* Solid orange-red circular monogram badge */}
         <a
           href="#home"
           aria-label="Sarabjeet Singh — Home"
-          className="group inline-flex items-center gap-2.5"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F04416] font-poster text-xs font-normal leading-none text-[#050505] transition-transform duration-200 hover:scale-105"
         >
-          <svg
-            width="28"
-            height="28"
-            viewBox="0 0 32 32"
-            fill="none"
-            aria-hidden="true"
-            className="transition-transform duration-200 group-hover:scale-105"
-          >
-            <rect x="2" y="2" width="28" height="28" stroke="#F04416" strokeWidth="2" />
-            <path d="M9 11H23L19 16H9V11Z" fill="#F04416" />
-            <path d="M13 16H23V21H9L13 16Z" fill="#F04416" />
-          </svg>
-          <span className="hidden font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#A3A3A3] sm:inline">
-            SS / 26
-          </span>
+          S
         </a>
 
-        {/* Nav links */}
-        <nav aria-label="Primary navigation">
-          <ul className="flex items-center gap-5 sm:gap-8">
-            {NAV_LINKS.map((link) => {
-              const isActive =
-                activeSection === link.id ||
-                (link.id === 'about' && activeSection === 'experience');
-              return (
-                <li key={link.id}>
-                  <a
-                    href={link.href}
-                    className={`relative font-mono text-[11px] uppercase tracking-[0.15em] transition-colors sm:text-xs ${
-                      isActive ? 'text-[#F04416]' : 'text-[#B3B3B3] hover:text-[#F5F5F5]'
-                    }`}
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      </div>
+        <ul className="flex items-center gap-4 pr-2 sm:gap-6 sm:pr-3">
+          {NAV_LINKS.map((link) => {
+            const isActive =
+              activeSection === link.id ||
+              (link.id === 'about' && activeSection === 'experience');
+            return (
+              <li key={link.id}>
+                <a
+                  href={link.href}
+                  className={`font-sans text-[11px] font-medium tracking-[0.02em] transition-colors sm:text-xs ${
+                    isActive ? 'text-[#F5F5F5]' : 'text-[#8A8A8A] hover:text-[#F5F5F5]'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </header>
   );
 }

@@ -272,7 +272,7 @@ export const ENGINEERING_PRINCIPLES = [
 ];
 
 // Replace with your real email address before deploying.
-export const CONTACT_EMAIL = 'sarabjeet.singh.dev@example.com';
+export const CONTACT_EMAIL = 'sarabjeetsinghsagi2356@gmail.com';
 
 export const SOCIAL_LINKS = [
   {

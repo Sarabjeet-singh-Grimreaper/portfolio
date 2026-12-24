@@ -11,112 +11,133 @@ export function About({ revealed, reducedMotion }: AboutProps) {
     <section
       id="about"
       data-agent-section="about"
-      className="border-b border-[#1E1E1E] bg-[#050505] py-20 sm:py-24 lg:py-28"
+      className="bg-[#050505] py-16 sm:py-20 lg:py-24"
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14">
+      <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <BuildReveal revealed={revealed} reducedMotion={reducedMotion}>
-          <h2 className="font-display text-[clamp(2.8rem,6vw,4.75rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.02em] text-[#F5F5F5]">
-            NOT JUST CODE. <span className="text-[#F04416]">CODE THAT SHIPS.</span>
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F04416]">
+            ABOUT
+          </p>
+          <h2 className="mt-2 font-poster text-[clamp(2.9rem,6.8vw,5rem)] uppercase leading-[0.89] tracking-[-0.01em] text-[#F5F5F5]">
+            NOT JUST CODE.
+            <br />
+            <span className="text-[#F04416]">CODE THAT SHIPS.</span>
           </h2>
+
+          {/* Two side-by-side bio columns beneath headline */}
+          <div className="mt-8 grid grid-cols-1 gap-6 border-b border-[#1B1B1B] pb-12 md:grid-cols-2 md:gap-12">
+            <p className="max-w-[56ch] font-sans text-xs leading-[1.7] text-[#B5B5B5] sm:text-sm">
+              I&apos;m Sarabjeet Singh, a Full Stack &amp; AI/ML builder currently pursuing
+              my <strong className="font-semibold text-[#F5F5F5]">B.Tech. CSE</strong> at{' '}
+              Quest Group of Institutions (IKGPTU), building practical systems that bridge
+              software reliability with usable AI workflows.
+            </p>
+            <p className="max-w-[56ch] font-sans text-xs leading-[1.7] text-[#B5B5B5] sm:text-sm">
+              My engineering roots started in hardware and precision instrumentation with a{' '}
+              <strong className="font-semibold text-[#F5F5F5]">
+                Diploma in Electronics Engineering
+              </strong>{' '}
+              at ISTC, CSIR-CSIO Chandigarh — shaping a disciplined, test-first mindset
+              toward full-stack apps, analytics, and CI/CD automation.
+            </p>
+          </div>
         </BuildReveal>
 
-        <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left Biography, Principles & Orange Callout Card */}
+        {/* Three-column editorial lower strip matching the video */}
+        <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
+          {/* Col 1: Education & Skills Matrix */}
           <BuildReveal
             revealed={revealed}
             reducedMotion={reducedMotion}
-            delay={0.06}
-            className="flex flex-col justify-between gap-8 lg:col-span-5"
+            delay={0.05}
+            className="lg:col-span-5"
           >
-            <div className="space-y-6">
-              <p className="font-sans text-base leading-relaxed text-[#CFCFCF] sm:text-[17px]">
-                I&apos;m Sarabjeet Singh, a software builder who started in precision
-                hardware and instrumentation before moving deep into data analytics,
-                full-stack engineering, and practical AI/ML systems.
-              </p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#F04416]">
+              EDUCATION &amp; SKILLS
+            </p>
 
-              <div className="space-y-3 border-t border-[#1E1E1E] pt-5">
-                <div className="flex flex-col gap-0.5">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#F04416]">
-                    EDUCATION
-                  </span>
-                  <p className="font-sans text-sm font-medium text-[#F5F5F5]">
-                    B.Tech. CSE — Quest Group of Institutions (IKGPTU)
-                  </p>
-                </div>
-                <div className="flex flex-col gap-0.5">
-                  <p className="font-sans text-sm font-medium text-[#CFCFCF]">
-                    Diploma in Electronics Engineering — ISTC, CSIR-CSIO Chandigarh
-                  </p>
-                </div>
+            <div className="mt-4 space-y-2 border-b border-[#1B1B1B] pb-5">
+              <div>
+                <p className="font-sans text-sm font-semibold text-[#F5F5F5]">
+                  B.Tech. — Computer Science &amp; Engineering
+                </p>
+                <p className="font-mono text-[10px] text-[#787878]">
+                  Quest Group of Institutions (IKGPTU)
+                </p>
               </div>
-
-              <div className="border-t border-[#1E1E1E] pt-5">
-                <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A3A3A3]">
-                  Engineering Principles
-                </h3>
-                <ul className="mt-3 space-y-2.5">
-                  {ENGINEERING_PRINCIPLES.map((principle) => (
-                    <li
-                      key={principle}
-                      className="flex items-center gap-3 font-sans text-sm font-medium text-[#E5E5E5] sm:text-[15px]"
-                    >
-                      <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 bg-[#F04416]" />
-                      <span>{principle}</span>
-                    </li>
-                  ))}
-                </ul>
+              <div className="pt-1">
+                <p className="font-sans text-sm font-semibold text-[#D8D8D8]">
+                  Diploma — Electronics Engineering
+                </p>
+                <p className="font-mono text-[10px] text-[#787878]">
+                  ISTC, CSIR-CSIO Chandigarh
+                </p>
               </div>
             </div>
 
-            {/* Solid Orange Callout Card */}
-            <blockquote className="bg-[#F04416] p-6 sm:p-8">
-              <p className="font-display text-2xl font-extrabold uppercase leading-[0.98] tracking-[-0.01em] text-[#050505] sm:text-3xl">
-                SHIP THE FEATURE, THEN WRITE THE TEST THAT PROVES IT CAN&apos;T
-                SILENTLY BREAK.
+            <dl className="divide-y divide-[#161616]">
+              {SKILL_MATRIX.map((group) => (
+                <div
+                  key={group.category}
+                  className="grid grid-cols-12 items-baseline gap-2 py-3"
+                >
+                  <dt className="col-span-4 font-mono text-[10px] uppercase tracking-[0.1em] text-[#707070]">
+                    {group.category}
+                  </dt>
+                  <dd className="col-span-8 text-right font-sans text-xs text-[#D0D0D0]">
+                    {group.items.join(', ')}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </BuildReveal>
+
+          {/* Col 2: How I Build / Engineering Principles */}
+          <BuildReveal
+            revealed={revealed}
+            reducedMotion={reducedMotion}
+            delay={0.1}
+            className="lg:col-span-3"
+          >
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#F04416]">
+              HOW I BUILD
+            </p>
+
+            <ol className="mt-4 divide-y divide-[#161616]">
+              {ENGINEERING_PRINCIPLES.map((principle, idx) => (
+                <li key={principle} className="flex items-baseline gap-3 py-4 first:pt-2">
+                  <span className="font-mono text-[11px] font-semibold text-[#F04416]">
+                    0{idx + 1}
+                  </span>
+                  <span className="font-sans text-sm font-medium leading-snug text-[#F0F0F0]">
+                    {principle}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </BuildReveal>
+
+          {/* Col 3: Solid Orange-Red Quote Callout */}
+          <BuildReveal
+            revealed={revealed}
+            reducedMotion={reducedMotion}
+            delay={0.15}
+            className="flex lg:col-span-4"
+          >
+            <blockquote className="flex w-full flex-col justify-between bg-[#F04416] p-7 sm:p-9">
+              <p className="font-poster text-[clamp(1.75rem,3vw,2.45rem)] uppercase leading-[0.98] tracking-[-0.01em] text-[#050505]">
+                &ldquo;SHIP THE FEATURE, THEN WRITE THE TEST THAT PROVES IT CAN&apos;T
+                SILENTLY BREAK.&rdquo;
               </p>
+              <footer className="mt-6 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#050505]/75">
+                — SARABJEET
+              </footer>
             </blockquote>
           </BuildReveal>
-
-          {/* Right Structured Skills Matrix */}
-          <BuildReveal
-            revealed={revealed}
-            reducedMotion={reducedMotion}
-            delay={0.12}
-            className="lg:col-span-7"
-          >
-            <div className="border border-[#1E1E1E] bg-[#0C0C0C]">
-              <div className="border-b border-[#1E1E1E] px-6 py-4">
-                <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A3A3A3]">
-                  Technical Matrix
-                </h3>
-              </div>
-
-              <dl className="divide-y divide-[#1E1E1E]">
-                {SKILL_MATRIX.map((group) => (
-                  <div
-                    key={group.category}
-                    className="grid grid-cols-1 gap-3 px-6 py-5 sm:grid-cols-12 sm:items-start sm:gap-4"
-                  >
-                    <dt className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#F04416] sm:col-span-4 sm:pt-1">
-                      {group.category}
-                    </dt>
-                    <dd className="flex flex-wrap gap-2 sm:col-span-8">
-                      {group.items.map((item) => (
-                        <span
-                          key={item}
-                          className="border border-[#242424] bg-[#070707] px-2.5 py-1 font-mono text-[11px] text-[#E5E5E5]"
-                        >
-                          {item}
-                        </span>
-                      ))}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </BuildReveal>
         </div>
+
+        {/* Bottom hairline divider */}
+        <div className="mt-20 h-px w-full bg-[#1B1B1B] sm:mt-24" aria-hidden="true" />
       </div>
     </section>
   );
