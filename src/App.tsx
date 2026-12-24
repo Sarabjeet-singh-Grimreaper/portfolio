@@ -14,7 +14,7 @@ import { useMediaPreferences } from './hooks/useMediaPreferences';
 const ALL_SECTIONS: SectionId[] = ['home', 'work', 'experience', 'about', 'contact'];
 
 export function App() {
-  const { prefersReducedMotion } = useMediaPreferences();
+  const { prefersReducedMotion, isSmallTouch } = useMediaPreferences();
   const [agentsEnabled, setAgentsEnabled] = useState(true);
   const [replayKey, setReplayKey] = useState(0);
   const [phase, setPhase] = useState<AgentPhase>('building');
@@ -59,10 +59,10 @@ export function App() {
 
   const handleReplay = useCallback(() => {
     setAgentsEnabled(true);
-    setRevealedSections(new Set<SectionId>(['home']));
-    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    setRevealedSections(new Set<SectionId>());
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     setReplayKey((k) => k + 1);
-  }, [prefersReducedMotion]);
+  }, []);
 
   // Keep sections revealed and update active nav link as the user scrolls
   useEffect(() => {
@@ -92,8 +92,7 @@ export function App() {
     return () => observer.disconnect();
   }, [handleRevealSection]);
 
-  const isRevealed = (id: SectionId) =>
-    prefersReducedMotion || !agentsEnabled || revealedSections.has(id);
+  const isRevealed = (id: SectionId) => !agentsEnabled || revealedSections.has(id);
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-[#F5F5F5]">
@@ -108,7 +107,7 @@ export function App() {
       <Navbar activeSection={activeSection} />
 
       <main id="main-content">
-        <Hero revealed={isRevealed('home')} reducedMotion={prefersReducedMotion} />
+        <Hero revealed={isRevealed('home')} />
         <WorkGrid revealed={isRevealed('work')} />
         <TechMarquee reducedMotion={prefersReducedMotion} />
         <Experience revealed={isRevealed('experience')} />
@@ -120,7 +119,7 @@ export function App() {
       <AgentOverlay
         enabled={agentsEnabled}
         replayKey={replayKey}
-        reducedMotion={prefersReducedMotion}
+        isSmallTouch={isSmallTouch}
         onPhaseChange={handlePhaseChange}
         onRevealSection={handleRevealSection}
         onRevealAll={handleRevealAll}

@@ -8,7 +8,6 @@ export function Navbar({ activeSection }: NavbarProps) {
   return (
     <header className="pointer-events-none fixed inset-x-0 top-4 z-30 flex justify-center px-4 sm:top-5">
       <nav
-        data-agent-target="navbar"
         aria-label="Primary navigation"
         className="pointer-events-auto flex items-center gap-4 rounded-full border border-[#222222]/90 bg-[#0A0A0A]/80 px-2.5 py-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.75)] backdrop-blur-md sm:gap-6 sm:px-3"
       >

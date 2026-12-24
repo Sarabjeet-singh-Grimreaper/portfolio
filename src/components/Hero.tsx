@@ -4,10 +4,9 @@ import { BuildReveal } from './BuildReveal';
 
 interface HeroProps {
   revealed: boolean;
-  reducedMotion: boolean;
 }
 
-export function Hero({ revealed, reducedMotion }: HeroProps) {
+export function Hero({ revealed }: HeroProps) {
   const portraitSrc = `${import.meta.env.BASE_URL}portrait.png`;
   const [portraitError, setPortraitError] = useState(false);
 
@@ -24,7 +23,7 @@ export function Hero({ revealed, reducedMotion }: HeroProps) {
         className="pointer-events-none absolute inset-x-0 top-[76px] z-0 flex select-none justify-center overflow-hidden sm:top-[72px] lg:top-[64px]"
       >
         <span
-          className="whitespace-nowrap font-poster text-[21.5vw] uppercase leading-[0.82] tracking-[-0.02em] text-[#F04416] sm:text-[22vw] lg:text-[20.8vw] xl:text-[292px]"
+          className="whitespace-nowrap font-poster text-[23.5vw] uppercase leading-[0.82] tracking-[-0.02em] text-[#F04416] sm:text-[22.5vw] lg:text-[20.8vw] xl:text-[292px]"
           style={{
             WebkitMaskImage:
               'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 56%, rgba(0,0,0,0.18) 92%, rgba(0,0,0,0) 100%)',
@@ -36,18 +35,22 @@ export function Hero({ revealed, reducedMotion }: HeroProps) {
         </span>
       </div>
 
-      {/*
-        Central cutout portrait blended cleanly over "PORTFOLIO":
-        mix-blend-lighten drops the portrait's pure-black background so the
-        orange-red PORTFOLIO letters remain fully visible right behind the subject.
-      */}
-      <div className="pointer-events-none relative z-10 mx-auto mt-20 h-[360px] w-full max-w-[380px] mix-blend-lighten sm:mt-24 sm:h-[440px] sm:max-w-[430px] lg:absolute lg:bottom-0 lg:left-1/2 lg:mt-0 lg:h-[92%] lg:w-[540px] lg:max-w-[580px] lg:-translate-x-1/2">
-        <div className="relative h-full w-full overflow-hidden">
+      {/* Central portrait layered cleanly over "PORTFOLIO" with cinematic dark vignette fade */}
+      <div className="pointer-events-none relative z-10 mx-auto mt-24 h-[320px] w-[76%] max-w-[330px] sm:mt-28 sm:h-[410px] sm:max-w-[390px] lg:absolute lg:bottom-0 lg:left-1/2 lg:mt-0 lg:h-[86%] lg:w-[460px] lg:max-w-[500px] lg:-translate-x-1/2">
+        <div
+          className="relative h-full w-full"
+          style={{
+            WebkitMaskImage:
+              'radial-gradient(ellipse 68% 82% at 50% 44%, #000 50%, rgba(0,0,0,0.75) 68%, transparent 100%)',
+            maskImage:
+              'radial-gradient(ellipse 68% 82% at 50% 44%, #000 50%, rgba(0,0,0,0.75) 68%, transparent 100%)',
+          }}
+        >
           {!portraitError ? (
             <img
               src={portraitSrc}
               alt="Portrait of Sarabjeet Singh"
-              className="h-full w-full origin-center scale-[1.24] object-cover object-[56%_46%] -translate-x-[6%] sm:translate-x-0 sm:scale-[1.26] lg:scale-[1.28] lg:object-[56%_42%]"
+              className="h-full w-full object-cover object-[52%_24%] contrast-[1.08] brightness-[0.88] saturate-[0.82]"
               loading="eager"
               onError={() => setPortraitError(true)}
             />
@@ -75,12 +78,12 @@ export function Hero({ revealed, reducedMotion }: HeroProps) {
       </div>
 
       {/* Foreground Hero Layout */}
-      <div className="relative z-20 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-end px-6 pb-24 pt-2 sm:px-10 lg:px-14 lg:pb-20 lg:pt-48">
+      <div className="relative z-20 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-end px-6 pb-20 pt-2 sm:px-10 lg:px-14 lg:pb-16 lg:pt-48">
         <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-12 lg:gap-6">
           {/* Left Identity Block */}
           <BuildReveal
             revealed={revealed}
-            reducedMotion={reducedMotion}
+            delay={0.04}
             className="max-w-[430px] lg:col-span-5"
           >
             <p className="font-sans text-sm font-medium italic tracking-[0.01em] text-[#E5E5E5] sm:text-[15px]">
@@ -105,7 +108,7 @@ export function Hero({ revealed, reducedMotion }: HeroProps) {
               AI/ML BUILDER
             </p>
 
-            <p className="mt-4 max-w-[38ch] font-sans text-[13px] leading-[1.6] text-[#C4C4C4] sm:text-sm">
+            <p className="mt-4 max-w-[38ch] font-sans text-[13px] leading-[1.6] text-[#B8B8B8] sm:text-sm">
               Building voice-first apps, explainable ML systems, and fast full-stack
               workflows that actually ship. Full Stack Intern at AiVanta Labs &amp;
               B.Tech. CSE student.
@@ -121,7 +124,7 @@ export function Hero({ revealed, reducedMotion }: HeroProps) {
               </a>
             </div>
 
-            <p className="mt-6 font-mono text-[9px] uppercase tracking-[0.16em] text-[#808080] sm:text-[10px]">
+            <p className="mt-6 font-mono text-[9px] uppercase tracking-[0.16em] text-[#6E6E6E] sm:text-[10px]">
               BASED IN MOHALI, PUNJAB • OPEN TO OPPORTUNITIES
             </p>
           </BuildReveal>
@@ -132,8 +135,7 @@ export function Hero({ revealed, reducedMotion }: HeroProps) {
           {/* Right Compact Orange Statistics */}
           <BuildReveal
             revealed={revealed}
-            reducedMotion={reducedMotion}
-            delay={0.08}
+            delay={0.12}
             className="lg:col-span-2"
           >
             <dl className="grid grid-cols-3 gap-4 pt-2 lg:grid-cols-1 lg:gap-7 lg:text-right">
@@ -143,7 +145,7 @@ export function Hero({ revealed, reducedMotion }: HeroProps) {
                   <dd className="font-poster text-[2.4rem] leading-none tracking-[-0.01em] text-[#F04416] sm:text-[2.9rem] lg:text-[2.7rem]">
                     {stat.value}
                   </dd>
-                  <p className="mt-1 font-mono text-[9px] uppercase leading-[1.35] tracking-[0.12em] text-[#9A9A9A]">
+                  <p className="mt-1 font-mono text-[9px] uppercase leading-[1.35] tracking-[0.12em] text-[#7D7D7D]">
                     {stat.label}
                   </p>
                 </div>
