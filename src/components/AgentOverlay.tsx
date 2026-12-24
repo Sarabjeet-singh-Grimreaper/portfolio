@@ -32,35 +32,35 @@ const TARGET_SEQUENCE: BuildStep[] = [
     target: 'hero',
     sectionId: 'home',
     primaryAgent: 'builder',
-    durationMs: 1100,
+    durationMs: 1050,
     label: 'framing hero composition',
   },
   {
     target: 'work',
     sectionId: 'work',
     primaryAgent: 'uiux',
-    durationMs: 950,
+    durationMs: 900,
     label: 'mounting project grid',
   },
   {
     target: 'experience',
     sectionId: 'experience',
     primaryAgent: 'reviewer',
-    durationMs: 900,
+    durationMs: 850,
     label: 'verifying timeline rows',
   },
   {
     target: 'about',
     sectionId: 'about',
     primaryAgent: 'security',
-    durationMs: 900,
+    durationMs: 850,
     label: 'inspecting stack matrix',
   },
   {
     target: 'contact',
     sectionId: 'contact',
     primaryAgent: 'devops',
-    durationMs: 950,
+    durationMs: 900,
     label: 'wiring final links',
   },
 ];
@@ -81,7 +81,6 @@ interface RectBox {
   y: number;
   width: number;
   height: number;
-  inViewport: boolean;
 }
 
 interface CursorPose {
@@ -99,105 +98,91 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
-function measureTarget(targetId: AgentTargetId): RectBox | null {
+function getViewportSize() {
+  if (typeof window === 'undefined') return { w: 1280, h: 720 };
+  return {
+    w: document.documentElement.clientWidth || window.innerWidth,
+    h: window.innerHeight,
+  };
+}
+
+/**
+ * Measures an actual DOM target in viewport coordinates.
+ * Returns null when the element is missing or completely outside the viewport
+ * so outlines never float over arbitrary fake boxes.
+ */
+function measureInViewportTarget(targetId: AgentTargetId): RectBox | null {
   const el = document.querySelector<HTMLElement>(`[data-agent-target="${targetId}"]`);
   if (!el) return null;
 
   const rect = el.getBoundingClientRect();
-  const vw = document.documentElement.clientWidth || window.innerWidth;
-  const vh = window.innerHeight;
-  const inViewport =
-    rect.bottom > 8 && rect.top < vh - 8 && rect.width > 0 && rect.height > 0;
+  const { w: vw, h: vh } = getViewportSize();
 
-  if (!inViewport) {
-    return {
-      x: rect.left,
-      y: rect.top,
-      width: rect.width,
-      height: rect.height,
-      inViewport: false,
-    };
-  }
+  if (rect.width <= 0 || rect.height <= 0) return null;
+  if (rect.bottom <= 8 || rect.top >= vh - 8) return null;
 
   const isNav = targetId === 'navbar';
   const pad = isNav ? 6 : 12;
   const minTop = isNav ? 4 : 68;
-  const left = clamp(rect.left - pad, 10, vw - 60);
-  const top = clamp(rect.top - pad, minTop, vh - 96);
-  const right = clamp(rect.right + pad, left + 80, vw - 10);
-  const bottom = clamp(rect.bottom + pad, top + (isNav ? 36 : 48), vh - 78);
+  const maxBottom = vh - 76;
+
+  const x = clamp(rect.left - pad, 12, vw - 80);
+  const y = clamp(rect.top - pad, minTop, maxBottom - 40);
+  const right = clamp(rect.right + pad, x + 70, vw - 12);
+  const bottom = clamp(rect.bottom + pad, y + (isNav ? 34 : 44), maxBottom);
 
   return {
-    x: left,
-    y: top,
-    width: right - left,
-    height: bottom - top,
-    inViewport: true,
+    x,
+    y,
+    width: Math.max(70, right - x),
+    height: Math.max(34, bottom - y),
   };
-}
-
-function fallbackPreviewBox(stepIndex: number, vw: number, vh: number): RectBox {
-  const w = clamp(vw * 0.42, 220, 480);
-  const h = clamp(vh * 0.24, 110, 180);
-  const slots = [
-    { x: vw * 0.08, y: vh * 0.22 },
-    { x: vw - w - vw * 0.08, y: vh * 0.24 },
-    { x: vw * 0.12, y: vh * 0.44 },
-    { x: vw - w - vw * 0.1, y: vh * 0.4 },
-    { x: vw * 0.28, y: vh * 0.3 },
-  ];
-  const pt = slots[Math.max(0, stepIndex) % slots.length];
-  return {
-    x: clamp(pt.x, 16, vw - w - 16),
-    y: clamp(pt.y, 82, vh - h - 98),
-    width: w,
-    height: h,
-    inViewport: true,
-  };
-}
-
-function getVisibleTargetRects(): { id: AgentTargetId; box: RectBox }[] {
-  const results: { id: AgentTargetId; box: RectBox }[] = [];
-  TARGET_SEQUENCE.forEach((step) => {
-    const box = measureTarget(step.target);
-    if (box && box.inViewport) {
-      results.push({ id: step.target, box });
-    }
-  });
-  return results;
 }
 
 /**
- * Clean static perimeter anchors keeping all 6 colored agents clearly visible
- * around page edges without obstructing headlines, portrait, or buttons.
+ * Deterministic safe perimeter anchors keeping all 6 agents inside the viewport
+ * and strictly clear of the navbar, name, portrait face, right stats, and bottom bar.
  */
-function getEdgeConstellation(vw: number, vh: number): Record<AgentId, { x: number; y: number }> {
-  const isMobile = vw < 640;
-  if (isMobile) {
+function getSafeAnchors(vw: number): Record<AgentId, { x: number; y: number }> {
+  if (vw < 640) {
     return {
-      architect: { x: 14, y: 120 },
-      builder: { x: clamp(vw - 92, 160, vw - 86), y: 132 },
-      uiux: { x: clamp(vw - 88, 160, vw - 80), y: 270 },
-      security: { x: 14, y: 290 },
-      reviewer: { x: clamp(vw - 98, 150, vw - 92), y: clamp(vh - 290, 420, vh - 190) },
-      devops: { x: clamp(vw - 92, 160, vw - 84), y: clamp(vh - 175, 520, vh - 120) },
+      architect: { x: 10, y: 80 },
+      builder: { x: clamp(vw - 88, 180, vw - 82), y: 80 },
+      uiux: { x: clamp(vw - 84, 180, vw - 78), y: 204 },
+      security: { x: 10, y: 204 },
+      reviewer: { x: clamp(vw - 96, 170, vw - 90), y: 332 },
+      devops: { x: 10, y: 332 },
     };
   }
+
+  if (vw < 1280) {
+    // Laptop/tablet: keep all 6 strictly in open upper sky above hero text & right stats
+    return {
+      architect: { x: 20, y: 88 },
+      security: { x: 20, y: 152 },
+      devops: { x: 20, y: 216 },
+      builder: { x: vw - 110, y: 88 },
+      uiux: { x: vw - 102, y: 152 },
+      reviewer: { x: vw - 118, y: 216 },
+    };
+  }
+
+  // Wide desktop (>= 1280px): clean outer lanes away from PORTFOLIO, intro, face, and stats
   return {
-    architect: { x: clamp(vw * 0.04, 14, 72), y: clamp(vh * 0.14, 76, 150) },
-    builder: { x: clamp(vw - 122, 160, vw - 118), y: clamp(vh * 0.18, 86, 180) },
-    uiux: { x: clamp(vw * 0.64, 190, vw - 220), y: clamp(vh * 0.3, 180, 290) },
-    reviewer: { x: clamp(vw - 134, 170, vw - 128), y: clamp(vh * 0.6, 360, vh - 190) },
-    security: { x: clamp(vw * 0.29, 340, vw * 0.35), y: clamp(vh * 0.39, 260, vh - 380) },
-    devops: { x: clamp(vw * 0.69, 170, vw - 190), y: clamp(vh * 0.72, 420, vh - 140) },
+    architect: { x: 24, y: 96 },
+    security: { x: 24, y: 208 },
+    devops: { x: 24, y: 320 },
+    builder: { x: vw - 118, y: 96 },
+    uiux: { x: vw - 110, y: 224 },
+    reviewer: { x: vw - 126, y: 356 },
   };
 }
 
 function CursorArrow({ color }: { color: string }) {
   return (
     <svg
-      width="17"
-      height="17"
+      width="16"
+      height="16"
       viewBox="0 0 18 18"
       fill="none"
       aria-hidden="true"
@@ -222,39 +207,31 @@ export function AgentOverlay({
   onRevealSection,
   onRevealAll,
 }: AgentOverlayProps) {
-  const [stepIndex, setStepIndex] = useState<number>(0);
   const [phase, setPhase] = useState<AgentPhase>(() =>
     reducedMotion ? 'static' : 'building'
   );
+  const [stepIndex, setStepIndex] = useState<number>(0);
   const [activeBox, setActiveBox] = useState<RectBox | null>(null);
-  const [idleTick, setIdleTick] = useState(0);
-  const [viewport, setViewport] = useState(() => ({
-    w: typeof window !== 'undefined' ? document.documentElement.clientWidth || window.innerWidth : 1280,
-    h: typeof window !== 'undefined' ? window.innerHeight : 720,
-  }));
+  const [idleTick, setIdleTick] = useState<number>(0);
+  const [viewport, setViewport] = useState(getViewportSize);
 
-  const rafRef = useRef<number | null>(null);
-  const idleRectsRef = useRef<{ id: AgentTargetId; box: RectBox }[]>([]);
+  const measureRafRef = useRef<number | null>(null);
 
   const currentStep = useMemo(() => {
     if (stepIndex < 0 || stepIndex >= TARGET_SEQUENCE.length) return null;
     return TARGET_SEQUENCE[stepIndex];
   }, [stepIndex]);
 
-  // Keep viewport size synced
+  // Keep viewport tracked accurately across resizes
   useEffect(() => {
-    const handleResize = () => {
-      setViewport({
-        w: document.documentElement.clientWidth || window.innerWidth,
-        h: window.innerHeight,
-      });
-    };
-    handleResize();
-    window.addEventListener('resize', handleResize, { passive: true });
-    return () => window.removeEventListener('resize', handleResize);
+    const syncViewport = () => setViewport(getViewportSize());
+    syncViewport();
+    window.addEventListener('resize', syncViewport, { passive: true });
+    return () => window.removeEventListener('resize', syncViewport);
   }, []);
 
-  // Build -> Idle (or Static under reduced motion) lifecycle
+  // Deterministic Build -> Idle (or Static under reduced motion) state machine
+  // Waits two animation frames so DOM layout/refs exist independently of fonts or images.
   useEffect(() => {
     if (!enabled) {
       setPhase('off');
@@ -265,125 +242,130 @@ export function AgentOverlay({
       return;
     }
 
+    let cancelled = false;
+    let startRaf1: number | null = null;
+    let startRaf2: number | null = null;
+    const timers: number[] = [];
+
+    const clearAll = () => {
+      cancelled = true;
+      if (startRaf1 !== null) window.cancelAnimationFrame(startRaf1);
+      if (startRaf2 !== null) window.cancelAnimationFrame(startRaf2);
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.length = 0;
+    };
+
     if (reducedMotion) {
-      // Respect reduced motion while keeping all 6 agents clearly visible & static
       setPhase('static');
       setStepIndex(0);
       onRevealAll();
       onPhaseChange('static', AGENTS.length);
-      return;
+      return clearAll;
     }
 
-    const timers: number[] = [];
     setPhase('building');
     setStepIndex(0);
+    setIdleTick(0);
     onPhaseChange('building', AGENTS.length);
 
-    let elapsed = 0;
-    TARGET_SEQUENCE.forEach((step, idx) => {
-      timers.push(
-        window.setTimeout(() => {
-          setStepIndex(idx);
-        }, elapsed)
-      );
-      timers.push(
-        window.setTimeout(() => {
-          onRevealSection(step.sectionId);
-        }, elapsed + 160)
-      );
-      elapsed += step.durationMs;
+    startRaf1 = window.requestAnimationFrame(() => {
+      startRaf2 = window.requestAnimationFrame(() => {
+        if (cancelled) return;
+
+        let elapsed = 0;
+        TARGET_SEQUENCE.forEach((step, idx) => {
+          timers.push(
+            window.setTimeout(() => {
+              if (cancelled) return;
+              setStepIndex(idx);
+            }, elapsed)
+          );
+          timers.push(
+            window.setTimeout(() => {
+              if (cancelled) return;
+              onRevealSection(step.sectionId);
+            }, elapsed + 160)
+          );
+          elapsed += step.durationMs;
+        });
+
+        // Clear selection outline and settle into 3 subtle idle agents
+        timers.push(
+          window.setTimeout(() => {
+            if (cancelled) return;
+            setStepIndex(-1);
+            setActiveBox(null);
+            setPhase('idle');
+            onRevealAll();
+            onPhaseChange('idle', IDLE_AGENT_IDS.length);
+          }, elapsed + 120)
+        );
+      });
     });
 
-    // After opening sequence completes, leave 3 agents gently hovering
-    timers.push(
-      window.setTimeout(() => {
-        setStepIndex(-1);
-        setActiveBox(null);
-        setPhase('idle');
-        idleRectsRef.current = getVisibleTargetRects();
-        onRevealAll();
-        onPhaseChange('idle', IDLE_AGENT_IDS.length);
-      }, elapsed + 120)
-    );
-
-    return () => {
-      timers.forEach((t) => window.clearTimeout(t));
-    };
+    return clearAll;
   }, [enabled, replayKey, reducedMotion, onPhaseChange, onRevealSection, onRevealAll]);
 
-  // Track active target bounding rect on scroll & resize using rAF
+  // Measure active target live on scroll, resize, and layout changes (ResizeObserver)
   useEffect(() => {
     if (!enabled || (phase !== 'building' && phase !== 'static') || !currentStep) {
       setActiveBox(null);
       return;
     }
 
-    const updateRect = () => {
-      const measured = measureTarget(currentStep.target);
-      if (measured && measured.inViewport) {
-        setActiveBox(measured);
-      } else {
-        setActiveBox(
-          fallbackPreviewBox(
-            stepIndex,
-            document.documentElement.clientWidth || window.innerWidth,
-            window.innerHeight
-          )
-        );
-      }
+    const measure = () => {
+      const box = measureInViewportTarget(currentStep.target);
+      setActiveBox(box);
     };
 
-    const scheduleUpdate = () => {
-      if (rafRef.current !== null) return;
-      rafRef.current = window.requestAnimationFrame(() => {
-        rafRef.current = null;
-        updateRect();
+    const scheduleMeasure = () => {
+      if (measureRafRef.current !== null) return;
+      measureRafRef.current = window.requestAnimationFrame(() => {
+        measureRafRef.current = null;
+        measure();
       });
     };
 
-    updateRect();
-    window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    measure();
+    window.addEventListener('scroll', scheduleMeasure, { passive: true });
+    window.addEventListener('resize', scheduleMeasure, { passive: true });
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(scheduleMeasure);
+      ro.observe(document.body);
+    }
 
     return () => {
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
+      if (measureRafRef.current !== null) {
+        window.cancelAnimationFrame(measureRafRef.current);
+        measureRafRef.current = null;
       }
-      window.removeEventListener('scroll', scheduleUpdate);
-      window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('scroll', scheduleMeasure);
+      window.removeEventListener('resize', scheduleMeasure);
+      ro?.disconnect();
     };
-  }, [enabled, phase, currentStep, stepIndex]);
+  }, [enabled, phase, currentStep]);
 
-  // Gentle idle patrol loop (skipped under reduced motion)
+  // Gentle deterministic vertical hover toggle for idle agents (no random coordinates)
   useEffect(() => {
     if (!enabled || phase !== 'idle' || reducedMotion) return;
-
-    const refresh = () => {
-      idleRectsRef.current = getVisibleTargetRects();
-      setIdleTick((t) => t + 1);
-    };
-
-    const interval = window.setInterval(refresh, 2900);
-    window.addEventListener('scroll', refresh, { passive: true });
-    window.addEventListener('resize', refresh, { passive: true });
-
-    return () => {
-      window.clearInterval(interval);
-      window.removeEventListener('scroll', refresh);
-      window.removeEventListener('resize', refresh);
-    };
+    const interval = window.setInterval(() => {
+      setIdleTick((t) => (t + 1) % 2);
+    }, 2800);
+    return () => window.clearInterval(interval);
   }, [enabled, phase, reducedMotion]);
 
-  // Compute poses — ALL 6 agents start visible immediately on load and during Build/Static
+  // Compute deterministic cursor positions inside safe viewport margins
   const poses = useMemo<Record<AgentId, CursorPose>>(() => {
-    const constellation = getEdgeConstellation(viewport.w, viewport.h);
+    const anchors = getSafeAnchors(viewport.w);
     const result = {} as Record<AgentId, CursorPose>;
 
     AGENTS.forEach((agent) => {
+      const pt = anchors[agent.id];
       result[agent.id] = {
-        x: constellation[agent.id].x,
-        y: constellation[agent.id].y,
+        x: clamp(pt.x, 8, viewport.w - 92),
+        y: clamp(pt.y, 68, viewport.h - 110),
         visible: enabled && (phase === 'building' || phase === 'static'),
         tag: agent.name,
       };
@@ -391,16 +373,12 @@ export function AgentOverlay({
 
     if (!enabled) return result;
 
-    if (phase === 'building' && currentStep && activeBox) {
+    if (phase === 'building' && currentStep) {
       const activeCfg = getAgent(currentStep.primaryAgent);
-      const isNav = currentStep.target === 'navbar';
+      const basePt = anchors[currentStep.primaryAgent];
       result[currentStep.primaryAgent] = {
-        x: clamp(activeBox.x + 8, 12, viewport.w - 138),
-        y: clamp(
-          isNav ? activeBox.y + activeBox.height + 6 : activeBox.y + 8,
-          62,
-          viewport.h - 102
-        ),
+        x: clamp(basePt.x, 8, viewport.w - 134),
+        y: clamp(basePt.y, 68, viewport.h - 110),
         visible: true,
         tag: `${activeCfg.name} · ${currentStep.target}`,
       };
@@ -408,36 +386,21 @@ export function AgentOverlay({
     }
 
     if (phase === 'idle') {
-      const visibles = idleRectsRef.current;
       IDLE_AGENT_IDS.forEach((id, idx) => {
         const cfg = getAgent(id);
-        if (visibles.length > 0) {
-          const chosen = visibles[(idleTick + idx) % visibles.length].box;
-          const spots = [
-            { rx: 0.04, ry: 0.14 },
-            { rx: 0.88, ry: 0.24 },
-            { rx: 0.82, ry: 0.78 },
-          ];
-          const off = spots[idx % spots.length];
-          result[id] = {
-            x: clamp(chosen.x + chosen.width * off.rx, 16, viewport.w - 122),
-            y: clamp(chosen.y + chosen.height * off.ry, 74, viewport.h - 104),
-            visible: true,
-            tag: cfg.name,
-          };
-        } else {
-          result[id] = {
-            x: constellation[id].x,
-            y: constellation[id].y + (idleTick % 2 === 0 ? -8 : 8),
-            visible: true,
-            tag: cfg.name,
-          };
-        }
+        const pt = anchors[id];
+        const drift = (idleTick + idx) % 2 === 0 ? -6 : 6;
+        result[id] = {
+          x: clamp(pt.x, 8, viewport.w - 92),
+          y: clamp(pt.y + drift, 68, viewport.h - 110),
+          visible: true,
+          tag: cfg.name,
+        };
       });
     }
 
     return result;
-  }, [enabled, phase, currentStep, activeBox, idleTick, viewport]);
+  }, [enabled, phase, currentStep, idleTick, viewport]);
 
   if (!enabled) return null;
 
@@ -450,67 +413,57 @@ export function AgentOverlay({
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-50 overflow-hidden select-none"
     >
-      {/* Thin dashed wireframe selection outline with 4 corner resize handles */}
+      {/* Crisp dashed wireframe selection outline aligned to real in-viewport section bounds */}
       {(phase === 'building' || phase === 'static') && currentStep && activeBox && activeAgent && (
         <motion.div
-          key={`wireframe-${replayKey}`}
+          key={`wireframe-${replayKey}-${currentStep.target}`}
           data-testid="agent-selection-box"
-          initial={false}
-          animate={{
-            opacity: 1,
-            x: activeBox.x,
-            y: activeBox.y,
-          }}
-          transition={
-            reducedMotion
-              ? { duration: 0 }
-              : {
-                  x: { type: 'spring', stiffness: 220, damping: 28, mass: 0.8 },
-                  y: { type: 'spring', stiffness: 220, damping: 28, mass: 0.8 },
-                }
-          }
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={reducedMotion ? { duration: 0 } : { duration: 0.22 }}
           className="absolute left-0 top-0 border border-dashed will-change-transform"
           style={{
+            transform: `translate3d(${activeBox.x}px, ${activeBox.y}px, 0)`,
             width: activeBox.width,
             height: activeBox.height,
-            borderColor: `${activeAgent.color}E6`,
-            backgroundColor: `${activeAgent.color}0A`,
+            borderColor: `${activeAgent.color}CC`,
+            backgroundColor: `${activeAgent.color}06`,
           }}
         >
           {/* 4 Corner Handles */}
           <span
-            className="absolute -left-[4px] -top-[4px] h-[8px] w-[8px] bg-[#0A0A0A]"
+            className="absolute -left-[4px] -top-[4px] h-[7px] w-[7px] bg-[#0A0A0A]"
             style={{ border: `1.5px solid ${activeAgent.color}` }}
           />
           <span
-            className="absolute -right-[4px] -top-[4px] h-[8px] w-[8px] bg-[#0A0A0A]"
+            className="absolute -right-[4px] -top-[4px] h-[7px] w-[7px] bg-[#0A0A0A]"
             style={{ border: `1.5px solid ${activeAgent.color}` }}
           />
           <span
-            className="absolute -bottom-[4px] -left-[4px] h-[8px] w-[8px] bg-[#0A0A0A]"
+            className="absolute -bottom-[4px] -left-[4px] h-[7px] w-[7px] bg-[#0A0A0A]"
             style={{ border: `1.5px solid ${activeAgent.color}` }}
           />
           <span
-            className="absolute -bottom-[4px] -right-[4px] h-[8px] w-[8px] bg-[#0A0A0A]"
+            className="absolute -bottom-[4px] -right-[4px] h-[7px] w-[7px] bg-[#0A0A0A]"
             style={{ border: `1.5px solid ${activeAgent.color}` }}
           />
 
-          {/* High-contrast monospace target badge */}
+          {/* Compact monospace target badge */}
           <div
-            className={`absolute left-0 inline-flex items-center gap-1.5 rounded-[2px] px-2 py-[2px] font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-[#0A0A0A] shadow-[0_4px_12px_rgba(0,0,0,0.75)] ${
-              labelBelow ? '-bottom-[23px]' : '-top-[22px]'
+            className={`absolute left-0 inline-flex items-center gap-1.5 rounded-[2px] px-1.5 py-[2px] font-mono text-[9px] font-bold uppercase tracking-[0.06em] text-[#0A0A0A] shadow-[0_4px_12px_rgba(0,0,0,0.75)] sm:text-[10px] ${
+              labelBelow ? '-bottom-[22px]' : '-top-[21px]'
             }`}
             style={{ backgroundColor: activeAgent.color }}
           >
             <span className="h-1.5 w-1.5 rounded-full bg-[#0A0A0A]/80" />
             <span>{activeAgent.name}</span>
             <span className="opacity-75">#{currentStep.target}</span>
-            <span className="hidden opacity-75 sm:inline">— {currentStep.label}</span>
+            <span className="hidden opacity-70 sm:inline">— {currentStep.label}</span>
           </div>
         </motion.div>
       )}
 
-      {/* All 6 color-coded SVG cursor icons + legible monospace pill labels */}
+      {/* Deterministic cursor agents strictly inside safe outer margin lanes */}
       {AGENTS.map((agent) => {
         const pose = poses[agent.id];
         return (
@@ -521,30 +474,25 @@ export function AgentOverlay({
             animate={{
               x: pose.x,
               y: pose.y,
-              opacity: pose.visible ? 1 : 0,
-              scale: pose.visible ? 1 : 0.9,
+              opacity: pose.visible ? (phase === 'idle' ? 0.88 : 1) : 0,
             }}
             transition={
               reducedMotion
                 ? { duration: 0 }
                 : {
-                    x:
-                      phase === 'idle'
-                        ? { duration: 2.2, ease: [0.42, 0, 0.58, 1] }
-                        : { type: 'spring', stiffness: 185, damping: 24, mass: 0.75 },
-                    y:
-                      phase === 'idle'
-                        ? { duration: 2.2, ease: [0.42, 0, 0.58, 1] }
-                        : { type: 'spring', stiffness: 185, damping: 24, mass: 0.75 },
+                    x: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
+                    y: {
+                      duration: phase === 'idle' ? 2.4 : 0.45,
+                      ease: [0.42, 0, 0.58, 1],
+                    },
                     opacity: { duration: 0.2 },
-                    scale: { duration: 0.2 },
                   }
             }
             className="absolute left-0 top-0 flex items-start gap-0.5 will-change-transform"
           >
             <CursorArrow color={agent.color} />
             <span
-              className="mt-3 whitespace-nowrap rounded-[3px] px-2 py-[2px] font-mono text-[10px] font-bold tracking-tight text-[#0A0A0A] shadow-[0_6px_16px_rgba(0,0,0,0.85)]"
+              className="mt-2.5 whitespace-nowrap rounded-[3px] px-1.5 py-[2px] font-mono text-[9px] font-bold tracking-tight text-[#0A0A0A] shadow-[0_6px_14px_rgba(0,0,0,0.8)] sm:px-2 sm:text-[10px]"
               style={{ backgroundColor: agent.color }}
             >
               {pose.tag}

@@ -108,7 +108,7 @@ export function App() {
       <Navbar activeSection={activeSection} />
 
       <main id="main-content">
-        <Hero revealed={isRevealed('home')} reducedMotion={prefersReducedMotion} />
+        <Hero revealed={true} reducedMotion={prefersReducedMotion} />
         <WorkGrid revealed={isRevealed('work')} />
         <TechMarquee reducedMotion={prefersReducedMotion} />
         <Experience revealed={isRevealed('experience')} />
