@@ -32,20 +32,20 @@ export function Contact({ revealed }: ContactProps) {
             revealed={revealed}
             className="lg:col-span-5"
           >
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F04416]">
+            <p data-build-at="0" className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F04416]">
               CONTACT
             </p>
-            <h2 className="mt-2 font-poster text-[clamp(3rem,6.6vw,4.9rem)] uppercase leading-[0.89] tracking-[-0.01em] text-[#F5F5F5]">
+            <h2 data-build-at="260" className="mt-2 font-poster text-[clamp(3rem,6.6vw,4.9rem)] uppercase leading-[0.89] tracking-[-0.01em] text-[#F5F5F5]">
               LET&apos;S WORK
               <br />
               <span className="text-[#F04416]">TOGETHER.</span>
             </h2>
-            <p className="mt-5 max-w-[34ch] font-sans text-xs leading-relaxed text-[#A8A8A8] sm:text-sm">
+            <p data-build-at="1500" className="mt-5 max-w-[34ch] font-sans text-xs leading-relaxed text-[#A8A8A8] sm:text-sm">
               Open to SDE internships, AI engineering roles, and freelance builds.
             </p>
 
             <div className="mt-7">
-              <a
+              <a data-build-at="2130"
                 href={`mailto:${CONTACT_EMAIL}`}
                 className="inline-flex items-center gap-2 rounded-[2px] bg-[#F04416] px-4 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#050505] transition-colors hover:bg-[#FF5526] sm:text-[11px]"
               >
@@ -62,7 +62,7 @@ export function Contact({ revealed }: ContactProps) {
             className="lg:col-span-4"
           >
             <ul className="space-y-5">
-              <li>
+              <li data-build-at="680">
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
                   className="group flex items-start gap-3.5 transition-colors"
@@ -85,10 +85,10 @@ export function Contact({ revealed }: ContactProps) {
                 </a>
               </li>
 
-              {SOCIAL_LINKS.map((link) => {
+              {SOCIAL_LINKS.map((link, i) => {
                 const Icon = link.label === 'GitHub' ? Github : Linkedin;
                 return (
-                  <li key={link.label}>
+                  <li data-build-at={1190 + i * 510} key={link.label}>
                     <a
                       href={link.href}
                       target="_blank"
@@ -120,7 +120,7 @@ export function Contact({ revealed }: ContactProps) {
             delay={0.14}
             className="lg:col-span-3 lg:text-right"
           >
-            <p className="font-poster text-[clamp(2.8rem,4.6vw,3.9rem)] uppercase leading-[0.87] text-[#F5F5F5]">
+            <p data-type-text data-build-at="190" className="font-poster text-[clamp(2.8rem,4.6vw,3.9rem)] uppercase leading-[0.87] text-[#F5F5F5]">
               SHIP IT
               <br />
               <span className="text-[#F04416]">FOR REAL.</span>
@@ -130,6 +130,7 @@ export function Contact({ revealed }: ContactProps) {
             <div className="mt-7 flex flex-wrap gap-2 lg:justify-end">
               {AGENTS.map((agent, idx) => (
                 <span
+                  data-build-at={1040 + idx * 190}
                   key={agent.id}
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-[#050505] shadow-[0_6px_18px_rgba(0,0,0,0.65)] ${
                     CLUSTER_OFFSETS[idx % CLUSTER_OFFSETS.length]
@@ -145,7 +146,7 @@ export function Contact({ revealed }: ContactProps) {
         </div>
 
         {/* Minimal copyright line */}
-        <div className="mt-20 flex flex-col justify-between gap-2 border-t border-[#161616] pt-6 font-mono text-[9px] uppercase tracking-[0.16em] text-[#575757] sm:flex-row sm:items-center sm:text-[10px]">
+        <div data-build-at="2400" className="mt-20 flex flex-col justify-between gap-2 border-t border-[#161616] pt-6 font-mono text-[9px] uppercase tracking-[0.16em] text-[#575757] sm:flex-row sm:items-center sm:text-[10px]">
           <span>© 2026 Sarabjeet Singh</span>
           <span>Built with React • Vite • TypeScript • Tailwind • Framer Motion</span>
         </div>

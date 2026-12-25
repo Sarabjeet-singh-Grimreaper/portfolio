@@ -7,10 +7,10 @@ interface TechMarqueeProps {
 export function TechMarquee({ reducedMotion }: TechMarqueeProps) {
   return (
     <div
-      data-agent-target="marquee"
+      data-build-group data-agent-target="marquee"
       className="bg-[#0A0A0A] py-12 sm:py-14"
     >
-      <div className="mx-auto mb-5 flex max-w-[1440px] items-center justify-between px-6 sm:px-10 lg:px-14">
+      <div data-build-at="0" className="mx-auto mb-5 flex max-w-[1440px] items-center justify-between px-6 sm:px-10 lg:px-14">
         <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F04416]">
           STACK I SHIP WITH
         </span>
@@ -21,7 +21,7 @@ export function TechMarquee({ reducedMotion }: TechMarqueeProps) {
 
       {reducedMotion ? (
         <div
-          aria-label="Technology stack"
+          data-build-at="300" aria-label="Technology stack"
           className="border-y border-[#1B1B1B] py-6"
         >
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-x-5 gap-y-2 px-6 sm:px-10 lg:px-14">
@@ -43,7 +43,7 @@ export function TechMarquee({ reducedMotion }: TechMarqueeProps) {
       ) : (
         <div
           aria-hidden="true"
-          className="marquee-container overflow-hidden border-y border-[#1B1B1B] py-6"
+          data-build-at="300" className="marquee-container overflow-hidden border-y border-[#1B1B1B] py-6"
         >
           <div className="marquee-track">
             {['a', 'b'].map((suffix) => (

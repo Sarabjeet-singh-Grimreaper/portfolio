@@ -122,6 +122,7 @@ export const HERO_STATS = [
 ];
 
 export interface ProjectItem {
+  repository?: string;
   number: string;
   title: string;
   description: string;
@@ -146,16 +147,17 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     number: '02',
-    title: 'JANSETU AI',
+    title: 'AI CyberShield',
+    repository: 'https://github.com/Sarabjeet-singh-Grimreaper/Ai-driven-phishing-email-project',
     description:
-      'Multilingual Digital Public Good architecture unifying citizen feedback across 11 Indian languages with Gemini 2.5 Flash and an IDUS prioritization algorithm.',
+      'An email scanner that flags suspected phishing and shows which parts of a message contributed to its risk score.',
     highlights: [
-      'Standardizes raw citizen grievances across 11 Indian languages into structured tickets',
-      'Applies IDUS scoring to surface high-urgency civic issues ahead of routine volume',
-      'Designed as an open, modular public-infrastructure pipeline around Gemini 2.5 Flash',
+      'Scans pasted emails and extracts text from screenshots using OCR',
+      'Highlights warning signs such as suspicious links and requests for passwords',
+      'Exports the findings as a PDF for review',
     ],
-    stack: ['Gemini API', 'Python', 'FastAPI', 'NLP'],
-    meta: 'CIVIC TECH • NLP • ARCHITECTURE',
+    stack: ['Next.js', 'FastAPI', 'scikit-learn', 'OCR', 'ReportLab'],
+    meta: 'EMAIL SECURITY • MACHINE LEARNING',
   },
   {
     number: '03',

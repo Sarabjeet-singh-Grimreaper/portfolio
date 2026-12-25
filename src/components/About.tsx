@@ -15,10 +15,10 @@ export function About({ revealed }: AboutProps) {
     >
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <BuildReveal revealed={revealed}>
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F04416]">
+          <p data-build-at="0" className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F04416]">
             ABOUT
           </p>
-          <h2 className="mt-2 font-poster text-[clamp(2.9rem,6.8vw,5rem)] uppercase leading-[0.89] tracking-[-0.01em] text-[#F5F5F5]">
+          <h2 data-build-at="250" className="mt-2 font-poster text-[clamp(2.9rem,6.8vw,5rem)] uppercase leading-[0.89] tracking-[-0.01em] text-[#F5F5F5]">
             NOT JUST CODE.
             <br />
             <span className="text-[#F04416]">CODE THAT SHIPS.</span>
@@ -26,13 +26,13 @@ export function About({ revealed }: AboutProps) {
 
           {/* Two side-by-side bio columns beneath headline */}
           <div className="mt-8 grid grid-cols-1 gap-6 border-b border-[#1B1B1B] pb-12 md:grid-cols-2 md:gap-12">
-            <p className="max-w-[56ch] font-sans text-xs leading-[1.7] text-[#B5B5B5] sm:text-sm">
+            <p data-build-at="660" className="max-w-[56ch] font-sans text-xs leading-[1.7] text-[#B5B5B5] sm:text-sm">
               I&apos;m Sarabjeet Singh, a Full Stack &amp; AI/ML builder currently pursuing
               my <strong className="font-semibold text-[#F5F5F5]">B.Tech. CSE</strong> at{' '}
               Quest Group of Institutions (IKGPTU), building practical systems that bridge
               software reliability with usable AI workflows.
             </p>
-            <p className="max-w-[56ch] font-sans text-xs leading-[1.7] text-[#B5B5B5] sm:text-sm">
+            <p data-build-at="910" className="max-w-[56ch] font-sans text-xs leading-[1.7] text-[#B5B5B5] sm:text-sm">
               My engineering roots started in hardware and precision instrumentation with a{' '}
               <strong className="font-semibold text-[#F5F5F5]">
                 Diploma in Electronics Engineering
@@ -44,18 +44,18 @@ export function About({ revealed }: AboutProps) {
         </BuildReveal>
 
         {/* Three-column editorial lower strip matching the video */}
-        <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
+        <div data-build-group className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Col 1: Education & Skills Matrix */}
           <BuildReveal
             revealed={revealed}
             delay={0.05}
             className="lg:col-span-5"
           >
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#F04416]">
+            <p data-build-at="0" className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#F04416]">
               EDUCATION &amp; SKILLS
             </p>
 
-            <div className="mt-4 space-y-2 border-b border-[#1B1B1B] pb-5">
+            <div data-build-at="340" className="mt-4 space-y-2 border-b border-[#1B1B1B] pb-5">
               <div>
                 <p className="font-sans text-sm font-semibold text-[#F5F5F5]">
                   B.Tech. — Computer Science &amp; Engineering
@@ -75,8 +75,9 @@ export function About({ revealed }: AboutProps) {
             </div>
 
             <dl className="divide-y divide-[#161616]">
-              {SKILL_MATRIX.map((group) => (
+              {SKILL_MATRIX.map((group, i) => (
                 <div
+                  data-build-at={680 + i * 300}
                   key={group.category}
                   className="grid grid-cols-12 items-baseline gap-2 py-3"
                 >
@@ -97,13 +98,13 @@ export function About({ revealed }: AboutProps) {
             delay={0.1}
             className="lg:col-span-3"
           >
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#F04416]">
+            <p data-build-at="140" className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#F04416]">
               HOW I BUILD
             </p>
 
             <ol className="mt-4 divide-y divide-[#161616]">
               {ENGINEERING_PRINCIPLES.map((principle, idx) => (
-                <li key={principle} className="flex items-baseline gap-3 py-4 first:pt-2">
+                <li data-build-at={520 + idx * 400} key={principle} className="flex items-baseline gap-3 py-4 first:pt-2">
                   <span className="font-mono text-[11px] font-semibold text-[#F04416]">
                     0{idx + 1}
                   </span>
@@ -121,7 +122,7 @@ export function About({ revealed }: AboutProps) {
             delay={0.15}
             className="flex lg:col-span-4"
           >
-            <blockquote className="flex w-full flex-col justify-between bg-[#F04416] p-7 sm:p-9">
+            <blockquote data-build-at="920" className="flex w-full flex-col justify-between bg-[#F04416] p-7 sm:p-9">
               <p className="font-poster text-[clamp(1.75rem,3vw,2.45rem)] uppercase leading-[0.98] tracking-[-0.01em] text-[#050505]">
                 &ldquo;SHIP THE FEATURE, THEN WRITE THE TEST THAT PROVES IT CAN&apos;T
                 SILENTLY BREAK.&rdquo;
