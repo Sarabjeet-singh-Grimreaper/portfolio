@@ -107,6 +107,12 @@ export function App() {
 
       <Navbar activeSection={activeSection} />
 
+      {/* Fine orange frame line echoes the reference's restrained page chrome. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-y-10 left-5 z-20 hidden w-px bg-gradient-to-b from-[#F04416]/70 via-[#F04416]/20 to-transparent lg:block"
+      />
+
       <main id="main-content">
         <Hero revealed={true} reducedMotion={prefersReducedMotion} />
         <WorkGrid revealed={isRevealed('work')} />

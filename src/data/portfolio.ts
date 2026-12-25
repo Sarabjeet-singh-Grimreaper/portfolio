@@ -110,6 +110,7 @@ export const BUILD_SEQUENCE: BuildSequenceStep[] = [
 export const NAV_LINKS: { label: string; href: string; id: SectionId }[] = [
   { label: 'Home', href: '#home', id: 'home' },
   { label: 'Work', href: '#work', id: 'work' },
+  { label: 'Experience', href: '#experience', id: 'experience' },
   { label: 'About', href: '#about', id: 'about' },
   { label: 'Contact', href: '#contact', id: 'contact' },
 ];

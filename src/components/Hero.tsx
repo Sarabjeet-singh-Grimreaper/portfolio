@@ -121,10 +121,10 @@ export function Hero({ revealed, reducedMotion }: HeroProps) {
 
             <div className="mt-6">
               <a
-                href="#contact"
+                href="#work"
                 className="inline-flex items-center gap-2 rounded-[2px] bg-[#F04416] px-4 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#050505] transition-colors hover:bg-[#FF5526] sm:text-[11px]"
               >
-                <span>PLAN WITH ME</span>
+                <span>VIEW MY WORK</span>
                 <span aria-hidden="true">→</span>
               </a>
             </div>

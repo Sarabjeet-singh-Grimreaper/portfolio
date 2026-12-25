@@ -1,4 +1,5 @@
-import { PROJECTS } from '../data/portfolio';
+import { ArrowUpRight } from 'lucide-react';
+import { CONTACT_EMAIL, PROJECTS } from '../data/portfolio';
 import { BuildReveal } from './BuildReveal';
 
 interface WorkGridProps {
@@ -118,6 +119,14 @@ export function WorkGrid({ revealed }: WorkGridProps) {
                       </li>
                     ))}
                   </ul>
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Tell me about ${project.title}`)}`}
+                    className="mt-5 inline-flex min-h-10 items-center gap-2 border-b border-[#F04416]/50 pb-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F5F5F5] transition-colors hover:border-[#F04416] hover:text-[#F04416] focus-visible:outline-offset-4"
+                    aria-label={`Ask Sarabjeet about ${project.title}`}
+                  >
+                    ASK ABOUT THIS BUILD
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
                 </div>
               </article>
             </BuildReveal>
